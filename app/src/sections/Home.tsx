@@ -34,7 +34,29 @@ function requestVisit() {
   window.open(quoteUrl(undefined, "", "أرغب في ترتيب معاينة للموقع."), "_blank", "noopener,noreferrer");
 }
 
-const CASE_STUDY_URL = "/case-study-villa-renovation-riyadh";
+const recentWork = [
+  {
+    title: "بناء عظم فلل في العارض",
+    scope: "تسليح القواعد وصبّ الخرسانة",
+    href: "/construction-company-riyadh/",
+    image: "/projects/concrete/concrete-1.webp",
+    alt: "موقع تنفيذ القواعد الخرسانية لفلل حي العارض",
+  },
+  {
+    title: "ترميم حمامات في طويق",
+    scope: "السباكة وتكسية الجدران وتركيب المغاسل",
+    href: "/bathroom-renovation-riyadh/#tuwaiq-project",
+    image: "/projects/toaiq/toaiq-bathroom-renovation-06.webp",
+    alt: "المغسلة والرفوف بعد تجديد حمام في حي طويق",
+  },
+  {
+    title: "تجديد فيلا بالرياض قبل وبعد",
+    scope: "مراحل الهدم والتجهيز والتشطيب الداخلي والخارجي",
+    href: "/case-study-villa-renovation-riyadh/",
+    image: "/casestudy/b6.webp",
+    alt: "صالة الفيلا بعد تركيب الرفوف والإضاءة المخفية",
+  },
+];
 
 const serviceImage = (
   category: GalleryCat,
@@ -140,8 +162,8 @@ const SERVICES = [
 
 const FAQ_ITEMS = [
   {
-    q: "هل تقدمون معاينة مجانية داخل الرياض؟",
-    a: "نعم، نوفر معاينة مبدئية داخل الرياض حسب موقع المشروع ونطاق العمل قبل تقديم عرض السعر.",
+    q: "كيف أرتّب معاينة داخل الرياض؟",
+    a: "أرسل الحي وصور الموقع أو المخطط عبر واتساب. نراجع نطاق العمل معك ونوضّح موعد المعاينة وأي رسوم قبل تأكيدها.",
   },
   {
     q: "هل تقدمون تشطيب تسليم مفتاح؟",
@@ -150,6 +172,10 @@ const FAQ_ITEMS = [
   {
     q: "هل يمكنني حساب التكلفة قبل المعاينة؟",
     a: "نعم، يمكنك استخدام حاسبة التكلفة في الموقع للحصول على تقدير مبدئي سريع حسب المساحة والمستوى.",
+  },
+  {
+    q: "كيف أعرف ما يشمله عرض السعر؟",
+    a: "حدّد ما ترغب في توريده بنفسك مثل البلاط أو الأدوات الصحية. اطلب توضيح بنود التوريد والتركيب والاستثناءات والضريبة في العرض، ومدة الضمان ونطاقه في العقد.",
   },
   {
     q: "ما هي الخدمات التي تقدمونها؟",
@@ -319,7 +345,7 @@ function GalleryTabs() {
             </div>
 
             {items.length > 1 && (
-              <div className="mt-2 text-center text-white/60 text-xs sm:text-sm">
+              <div className="mt-2 text-center text-white/80 text-xs sm:text-sm">
                 {selectedIndex! + 1} / {items.length}
               </div>
             )}
@@ -357,19 +383,19 @@ export default function Home() {
         <img src="/projects/finishing/finishing-14.webp" alt="" fetchPriority="high" width={1600} height={1000}
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-l from-black/90 via-black/65 to-black/25" />
-        <div className="container-custom grid items-center gap-9 px-5 pb-12 pt-24 sm:px-8 sm:pt-32 lg:min-h-[720px] lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:pb-20">
+        <div className="container-custom grid items-center gap-5 px-4 pb-7 pt-[5.25rem] sm:gap-9 sm:px-8 sm:pb-12 sm:pt-32 lg:min-h-[720px] lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:pb-20">
           <div className="min-w-0">
             <p className="flex items-center gap-3 text-sm font-bold text-gold">
               <span className="h-0.5 w-9 bg-gold" aria-hidden="true" /> بنيان الهرم للمقاولات منذ 2013
             </p>
-            <h1 className="mt-5 text-[8.25vw] font-black !leading-[1.45] sm:text-5xl lg:text-[4.3vw] xl:text-[3.5rem]">
+            <h1 className="mt-3 text-[8.25vw] font-black !leading-[1.45] sm:text-5xl lg:text-[4.3vw] xl:text-[3.5rem]">
               شركة مقاولات بالرياض
               <span className="block text-gold">بناء وتشطيب وترميم</span>
             </h1>
-            <p className="mt-4 max-w-xl text-base leading-8 text-white/90 sm:text-lg sm:leading-9">
+            <p className="mt-3 max-w-xl text-base leading-7 text-white/90 sm:text-lg sm:leading-9">
               ننفّذ بناء الفلل وتشطيب الشقق وتجديد المنازل والحمامات. أرسل مخططك أو صور الموقع لنحدّد معك بنود العمل والمواد المطلوبة.
             </p>
-            <div className="mt-6 flex flex-wrap gap-2 text-[13px] font-bold min-[370px]:text-sm sm:text-base">
+            <div className="mt-4 flex flex-wrap gap-2 text-[13px] font-bold min-[370px]:text-sm sm:text-base">
               <Link to="/construction-company-riyadh/" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold px-2.5 text-black hover:bg-gold-300 min-[370px]:px-4">
                 مقاولات البناء <ArrowLeft size={18} aria-hidden="true" />
               </Link>
@@ -382,7 +408,7 @@ export default function Home() {
               <Link to="/home-renovation-company-riyadh/" className="py-2 hover:text-gold">ترميم المنازل</Link>
               <Link to="/decor/" className="py-2 hover:text-gold">متجر الديكور</Link>
             </div>
-            <Link to="/offers/" className="mt-5 inline-flex items-center gap-2 border-t border-white/25 pt-5 text-sm font-bold leading-7 text-gold hover:underline sm:text-base">
+            <Link to="/offers/" className="mt-2 inline-flex items-center gap-2 border-t border-white/25 pt-3 text-sm font-bold leading-7 text-gold hover:underline sm:text-base">
               <Sparkles size={19} className="shrink-0" aria-hidden="true" />
               {active ? campaignLabel : "عروض أسعار البناء والتشطيب والترميم"}
               <ArrowLeft size={18} className="shrink-0" aria-hidden="true" />
@@ -392,21 +418,47 @@ export default function Home() {
         </div>
       </section>
 
+      <section aria-labelledby="project-examples" className="bg-white px-4 py-7 text-stone-950 sm:px-8 sm:py-12">
+        <div className="container-custom">
+          <div className="flex flex-wrap items-center justify-between gap-x-4">
+            <h2 id="project-examples" className="text-xl font-extrabold sm:text-2xl">من مشاريعنا في الرياض</h2>
+            <a href="https://maps.app.goo.gl/mQSMdPr2px1becUp8" target="_blank" rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-stone-800 underline decoration-amber-500 underline-offset-4">
+              <MapPin size={16} aria-hidden="true" /> تقييمات العملاء على خرائط Google
+            </a>
+          </div>
+          <div className="mt-3 grid gap-3 md:grid-cols-3 md:gap-5">
+            {recentWork.map(work => (
+              <Link key={work.href} to={work.href}
+                className="group grid grid-cols-[27%_1fr_auto] items-center gap-3 overflow-hidden rounded-2xl border border-stone-200 hover:border-amber-500 md:flex md:flex-col md:items-stretch md:gap-0">
+                <img src={work.image} alt={work.alt} width={500} height={320} loading="lazy" decoding="async"
+                  className={`h-full min-h-24 w-full object-cover md:aspect-[2/1] md:h-auto ${work.href.includes("bathroom") ? "object-[center_68%]" : ""}`} />
+                <div className="py-3 md:p-5">
+                  <h3 className="text-sm font-extrabold leading-6 sm:text-lg">{work.title}</h3>
+                  <p className="mt-1 text-xs leading-5 text-stone-600 sm:text-sm">{work.scope}</p>
+                </div>
+                <ArrowLeft size={17} className="ml-2 text-stone-700 md:hidden" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section id="calculator-cta" className="scroll-mt-16 bg-[#f7f5ef]">
         <div className="container-custom flex flex-wrap items-center justify-between gap-5 px-5 py-8 sm:px-8">
           <div>
             <h2 className="text-xl font-extrabold text-stone-950 sm:text-2xl">كم يكلّف مشروعك؟</h2>
-            <p className="mt-1 text-sm leading-7 text-stone-600">احسب التكلفة التقديرية أو شاهد مراحل التنفيذ في مشاريعنا.</p>
+            <p className="mt-1 text-sm leading-7 text-stone-600">اختر الحاسبة المناسبة لمعرفة التكلفة قبل المعاينة.</p>
           </div>
           <div className="flex flex-wrap gap-2 text-sm font-bold">
-            <Link to="/villa-construction-cost-calculator-riyadh/" className="flex min-h-12 items-center gap-2 rounded-xl bg-black px-4 text-white hover:text-gold">
+            <Link to="/villa-construction-cost-calculator-riyadh/#calc" className="flex min-h-12 items-center gap-2 rounded-xl bg-black px-4 text-white hover:text-gold">
               <Calculator size={17} aria-hidden="true" /> حاسبة البناء
             </Link>
-            <Link to="/villa-finishing-price-riyadh/" className="flex min-h-12 items-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-black hover:border-amber-600">
+            <Link to="/villa-construction-cost-calculator-riyadh/?service=finishing&level=standard#calc" className="flex min-h-12 items-center gap-2 rounded-xl border border-stone-300 bg-white px-4 text-black hover:border-amber-600">
               حاسبة التشطيب
             </Link>
-            <Link to={CASE_STUDY_URL} className="flex min-h-12 items-center gap-2 px-3 text-stone-900 hover:underline">
-              ترميم فيلا قبل وبعد <ArrowLeft size={16} aria-hidden="true" />
+            <Link to="/bathroom-renovation-riyadh/#bathroom-estimate" className="flex min-h-12 items-center gap-2 px-3 text-stone-900 hover:underline">
+              حاسبة ترميم الحمامات <ArrowLeft size={16} aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -415,7 +467,7 @@ export default function Home() {
       {/* الخدمات */}
       <section
         id="services"
-        className="relative scroll-mt-16 overflow-hidden bg-[#070b16] py-20 sm:py-24 text-white"
+        className="relative scroll-mt-16 overflow-hidden bg-[#070b16] py-10 sm:py-20 text-white"
       >
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <div className="absolute -top-32 right-[8%] h-80 w-80 rounded-full bg-gold/15 blur-3xl motion-safe:animate-pulse" />
@@ -435,7 +487,7 @@ export default function Home() {
               <span className="block text-gold">تحت إدارة واحدة</span>
             </h2>
 
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/65 sm:text-base">
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/85 sm:text-base">
               من بناء العظم إلى التشطيب والترميم والتسليم المفتاح، نرتب لك نطاق
               العمل ونربط كل مرحلة بما بعدها حتى يكون التنفيذ أوضح وأسهل للمتابعة.
             </p>
@@ -445,8 +497,7 @@ export default function Home() {
             {/* الخدمة الرئيسية */}
             <Link
               to={SERVICES[1].href}
-              className="group relative min-h-[440px] overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 shadow-2xl lg:col-span-7"
-              aria-label="التعرف على خدمة تشطيب الفلل"
+              className="group relative min-h-[320px] sm:min-h-[440px] overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 shadow-2xl lg:col-span-7"
             >
               <img
                 src={SERVICES[1].image}
@@ -457,7 +508,7 @@ export default function Home() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#050812] via-[#050812]/70 to-black/10" />
               <div className="absolute inset-0 bg-gradient-to-l from-black/20 via-transparent to-gold/10 opacity-0 transition duration-500 group-hover:opacity-100" />
 
-              <div className="relative flex h-full min-h-[440px] flex-col justify-end p-6 sm:p-9">
+              <div className="relative flex h-full min-h-[320px] sm:min-h-[440px] flex-col justify-end p-6 sm:p-9">
                 <div className="mb-auto flex items-center justify-between gap-3">
                   <span className="inline-flex items-center gap-2 rounded-full border border-gold/35 bg-black/45 px-3 py-1.5 text-xs font-bold text-gold backdrop-blur-md">
                     <Sparkles className="h-4 w-4" />
@@ -515,25 +566,22 @@ export default function Home() {
                   </div>
                 </div>
 
-                <p className="mt-4 leading-7 text-white/65">
-                  غيّر المساحة واختر المستوى المناسب لتحصل على تقدير مبدئي يساعدك
-                  على اتخاذ القرار قبل طلب عرض السعر التفصيلي.
+                <p className="mt-4 leading-7 text-white/85">
+                  اختر مستوى التشطيب ثم أدخل إجمالي مسطحات البناء في الحاسبة.
                 </p>
 
-                <div className="mt-7 grid grid-cols-3 gap-2">
-                  {["تجاري", "قياسي", "فاخر"].map((level, index) => (
-                    <div
-                      key={level}
-                      className={[
-                        "rounded-2xl border px-3 py-4 text-center",
-                        index === 1
-                          ? "border-gold/50 bg-gold/[0.12] text-gold"
-                          : "border-white/10 bg-white/[0.04] text-white/70",
-                      ].join(" ")}
-                    >
-                      <div className="text-xs opacity-70">مستوى</div>
-                      <div className="mt-1 font-extrabold">{level}</div>
-                    </div>
+                <div className="mt-5 grid grid-cols-3 gap-2">
+                  {[
+                    ["commercial", "تجاري"],
+                    ["standard", "قياسي"],
+                    ["luxury", "فاخر"],
+                  ].map(([level, label]) => (
+                    <Link key={level} to={`/villa-construction-cost-calculator-riyadh/?service=finishing&level=${level}#calc`}
+                      className="rounded-xl border border-gold/50 bg-gold/10 px-1 py-3 text-center font-bold text-gold hover:bg-gold hover:text-black"
+                      aria-label={`احسب تكلفة تشطيب ${label}`}>
+                      {label}
+                      <ArrowLeft className="mx-auto mt-1 h-4 w-4" aria-hidden="true" />
+                    </Link>
                   ))}
                 </div>
 
@@ -542,8 +590,8 @@ export default function Home() {
                   size="lg"
                   className="mt-7 w-full bg-gold font-extrabold text-black hover:bg-gold/90"
                 >
-                  <Link to={SERVICES[2].href}>
-                    افتح حاسبة سعر التشطيب
+                  <Link to="/villa-finishing-price-riyadh/#boq">
+                    احسب تكلفة بنود محددة
                     <ArrowLeft className="mr-2 h-5 w-5" />
                   </Link>
                 </Button>
@@ -566,7 +614,7 @@ export default function Home() {
               <Link
                 key={service.href}
                 to={service.href}
-                className="group relative min-h-[275px] overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.04]"
+                className="group relative min-h-[215px] sm:min-h-[275px] overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.04]"
               >
                 <img
                   src={service.image}
@@ -576,9 +624,9 @@ export default function Home() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#070b16] via-[#070b16]/75 to-[#070b16]/35" />
 
-                <div className="relative flex min-h-[275px] flex-col p-5">
+                <div className="relative flex min-h-[215px] sm:min-h-[275px] flex-col p-5">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="rounded-full border border-white/10 bg-black/25 px-3 py-1 text-xs font-bold text-white/65 backdrop-blur-sm">
+                    <span className="rounded-full border border-white/10 bg-black/25 px-3 py-1 text-xs font-bold text-white/85 backdrop-blur-sm">
                       {service.tag}
                     </span>
                     <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-gold backdrop-blur-md transition group-hover:bg-gold group-hover:text-black">
@@ -588,7 +636,7 @@ export default function Home() {
 
                   <div className="mt-auto">
                     <h3 className="text-xl font-extrabold">{service.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-white/65">
+                    <p className="mt-3 text-sm leading-6 text-white/85">
                       {service.desc}
                     </p>
                     <div className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-gold">
@@ -614,7 +662,7 @@ export default function Home() {
                 <div>
                   <p className="text-sm font-bold text-gold">نخدم أحياء الرياض</p>
                   <h3 className="mt-1 text-xl font-extrabold">مقاول حي الملقا وما حوله</h3>
-                  <p className="mt-2 text-sm leading-6 text-white/60">
+                  <p className="mt-2 text-sm leading-6 text-white/80">
                     معاينة وتنفيذ منظم للمشاريع السكنية والتجارية ضمن نطاق عملنا
                     داخل الرياض.
                   </p>
@@ -653,15 +701,15 @@ export default function Home() {
       </section>
 
       {/* المعرض */}
-      <section id="projects" className="section-padding bg-gray-50">
+      <section id="projects" className="px-3 py-10 sm:px-6 sm:py-16 bg-gray-50">
         <div className="container-custom px-4">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <span className="inline-block bg-gold/10 text-gold-dark px-4 py-2 rounded-full text-sm font-semibold mb-3">
+              <span className="inline-block bg-gold/10 text-amber-800 px-4 py-2 rounded-full text-sm font-semibold mb-3">
                 معرض الأعمال
               </span>
               <h2 className="text-3xl sm:text-4xl font-bold text-gray-900">
-                عظم / تشطيب / <span className="text-gold">ترفيه</span>
+                عظم وتشطيب <span className="text-amber-800">ومشاريع ترفيهية</span>
               </h2>
               <p className="mt-2 text-gray-600">
                 اختر التصنيف وشاهد نماذج حقيقية من أعمالنا.
@@ -686,49 +734,6 @@ export default function Home() {
 </div>
           </div>
 
-          <div className="mt-8">
-            <Link
-              to={CASE_STUDY_URL}
-              className="group block rounded-3xl overflow-hidden border border-black/5 bg-white shadow-sm hover:shadow-md transition"
-            >
-              <div className="grid lg:grid-cols-2">
-                <div className="relative">
-                  <div className="aspect-[16/10] lg:aspect-auto lg:h-full overflow-hidden">
-                    <img
-                      src="/casestudy/main.webp"
-                      alt="دراسة حالة تشطيب وتجديد فيلا بالرياض قبل وبعد"
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="absolute top-4 right-4 flex flex-wrap gap-2">
-                    <span className="bg-black/70 text-white text-xs font-bold px-3 py-1 rounded-full">
-                      قبل/بعد
-                    </span>
-                    <span className="bg-gold text-black text-xs font-bold px-3 py-1 rounded-full">
-                      دراسة حالة
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-6 sm:p-8 flex flex-col justify-center">
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-gray-900">
-                    دراسة حالة: تشطيب وتجديد فيلا سكنية – الرياض (قبل/بعد)
-                  </h3>
-                  <p className="mt-3 text-gray-600 leading-relaxed">
-                    توثيق كامل بالصور لمراحل التنفيذ: هدم وإعادة تشكيل، تجهيزات،
-                    تشطيبات داخلية وخارجية، والنتيجة النهائية. صفحة واحدة مرتبة
-                    تساعدك تشوف مستوى التنفيذ قبل اتخاذ القرار.
-                  </p>
-
-                  <div className="mt-5 inline-flex items-center gap-2 font-extrabold text-gold-dark">
-                    عرض الدراسة الآن <span aria-hidden>←</span>
-                  </div>
-                </div>
-              </div>
-            </Link>
-          </div>
-
           <GalleryTabs />
 
 <div className="mt-6 sm:hidden grid gap-3">
@@ -751,14 +756,14 @@ export default function Home() {
       </section>
 
       {/* لماذا نحن */}
-      <section id="why-us" className="section-padding bg-white">
+      <section id="why-us" className="px-3 py-10 sm:px-6 sm:py-16 bg-white">
         <div className="container-custom px-4">
           <div className="text-center mb-10">
-            <span className="inline-block bg-gold/10 text-gold-dark px-4 py-2 rounded-full text-sm font-semibold mb-4">
+            <span className="inline-block bg-gold/10 text-amber-800 px-4 py-2 rounded-full text-sm font-semibold mb-4">
               لماذا نحن؟
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900">
-              أسباب اختيار <span className="text-gold">بنيان الهرم</span>
+              أسباب اختيار <span className="text-amber-800">بنيان الهرم</span>
             </h2>
           </div>
 
@@ -804,33 +809,21 @@ export default function Home() {
       </section>
 
       {/* فريق العمل */}
-      <section id="team">
-  <Suspense fallback={null}>
-    <Team />
-  </Suspense>
-</section>
+      <Suspense fallback={null}><Team /></Suspense>
 
       {/* الشهادات */}
-      <section id="certificates">
-  <Suspense fallback={null}>
-    <Certificates />
-  </Suspense>
-</section>
+      <Suspense fallback={null}><Certificates /></Suspense>
 
       {/* الشركاء */}
-      <section id="partners">
-  <Suspense fallback={null}>
-    <Partners />
-  </Suspense>
-</section>
+      <Suspense fallback={null}><Partners /></Suspense>
 
       {/* FAQ (ظاهر) — مربوط بالـ Schema */}
-      <section id="faq" className="section-padding bg-white">
+      <section id="faq" className="px-3 py-10 sm:px-6 sm:py-16 bg-white">
         <div className="container-custom px-4">
           <div className="max-w-5xl mx-auto">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 text-center">
               أسئلة شائعة عن{" "}
-              <span className="text-gold">شركة مقاولات بالرياض</span>
+              <span className="text-amber-800">شركة مقاولات بالرياض</span>
             </h2>
 
             <div className="mt-8 grid md:grid-cols-2 gap-6">
@@ -858,7 +851,7 @@ export default function Home() {
       </section>
 
       {/* CTA ختامي */}
-      <section id="final-cta" className="section-padding bg-white">
+      <section id="final-cta" className="px-3 py-10 sm:px-6 sm:py-16 bg-white">
         <div className="container-custom px-4">
           <div className="rounded-3xl bg-black text-white p-8 sm:p-12 text-center shadow-sm">
             <h2 className="text-2xl sm:text-4xl font-extrabold">
@@ -901,17 +894,13 @@ export default function Home() {
       </section>
 
       {/* Contact */}
-      <section id="contact">
-  <Suspense fallback={null}>
-    <Contact />
-  </Suspense>
-</section>
+      <Suspense fallback={null}><Contact /></Suspense>
 
       {/* SEO نص بسيط */}
-      <section id="seo" className="section-padding bg-white">
+      <section id="seo" className="px-3 py-10 sm:px-6 sm:py-16 bg-white">
         <div className="container-custom px-4">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
-            شركة مقاولات بالرياض – <span className="text-gold">بنيان الهرم</span>
+            شركة مقاولات بالرياض – <span className="text-amber-800">بنيان الهرم</span>
           </h2>
 
           <div className="mt-4 text-gray-700 leading-relaxed text-sm sm:text-base space-y-4 max-w-5xl">

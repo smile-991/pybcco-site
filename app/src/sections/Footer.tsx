@@ -20,11 +20,8 @@ const EMAIL_PUBLIC = "info@pybcco.com";
 
 const ADDRESS_AR =
   "شارع الوشم، حي المربع، الرياض 12345، المملكة العربية السعودية";
-const ADDRESS_EN = "Al Washm St, Al Murabba, Riyadh 12345, Saudi Arabia";
 
-const MAPS_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  ADDRESS_EN
-)}`;
+const MAPS_LINK = "https://maps.app.goo.gl/mQSMdPr2px1becUp8";
 
 // ===== روابط الهوم =====
 const quickLinks = [

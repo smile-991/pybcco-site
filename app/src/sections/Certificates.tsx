@@ -1,359 +1,151 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  Award,
-  CheckCircle2,
-  ExternalLink,
-  FileCheck,
-  Shield,
-  Building,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ExternalLink, FileText, Mail, X } from "lucide-react";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 
-const certificates = [
+type DocumentRecord = {
+  title: string;
+  issuer: string;
+  field: string;
+  number: string;
+  copy?: { src: string; issued: string; width: number; height: number };
+};
+
+// Display the identifiers printed on the published copies. No live status is
+// implied. Records without a public, up-to-date copy are available by enquiry.
+const documents: DocumentRecord[] = [
   {
-    id: 1,
     title: "السجل التجاري",
-    titleEn: "Commercial Registration",
     issuer: "وزارة التجارة",
+    field: "الرقم الوطني الموحد",
     number: "7008158516",
-    date: "07/10/2020",
-    expiry: "07/10/2025",
-    status: "ساري",
-    icon: Building,
-    description: "سجل تجاري معتمد من وزارة التجارة السعودية لممارسة أعمال المقاولات",
-    file: "/certificates/CRara.webp",
-    features: [
-      "رقم السجل: 7008158516",
-      "النشاط: مقاولات عامة",
-      "الفرع الرئيسي: الرياض",
-      "الحالة: نشط",
-    ],
+    copy: { src: "/certificates/CRara.webp", issued: "7 أكتوبر 2020", width: 3300, height: 2275 },
   },
   {
-    id: 2,
     title: "شهادة الضريبة المضافة",
-    titleEn: "VAT Registration Certificate",
     issuer: "الهيئة العامة للزكاة والدخل",
-    number: "310774608000003",
-    date: "01/11/2020",
-    expiry: "ساري",
-    status: "ساري",
-    icon: FileCheck,
-    description: "شهادة تسجيل في ضريبة القيمة المضافة معتمدة من الهيئة العامة للزكاة والدخل",
-    file: "/certificates/vat.webp",
-    features: [
-      "رقم التسجيل: 310774608000003",
-      "تاريخ التسجيل: 01/11/2020",
-      "الحالة: مسجل ومفعل",
-      "الالتزام: كامل",
-    ],
+    field: "رقم التسجيل الضريبي",
+    number: "310771460800003",
+    copy: { src: "/certificates/vat.webp", issued: "11 نوفمبر 2020", width: 2000, height: 2829 },
   },
   {
-    id: 3,
-    title: "التأمينات الاجتماعية",
-    titleEn: "Social Insurance",
-    issuer: "المؤسسة العامة للتأمينات الاجتماعية",
-    number: "601875632",
-    date: "01/01/2020",
-    expiry: "ساري",
-    status: "ساري",
-    icon: Shield,
-    description: "شهادة اشتراك في التأمينات الاجتماعية لجميع العاملين في الشركة",
-    file: null as string | null,
-    features: [
-      "رقم الاشتراك: 601875632",
-      "عدد العمال: 50+",
-      "التغطية: شاملة",
-      "الالتزام: منتظم",
-    ],
-  },
-  {
-    id: 4,
-    title: "عضوية غرفة الرياض",
-    titleEn: "Riyadh Chamber Membership",
-    issuer: "غرفة الرياض",
-    number: "588671",
-    date: "08/10/2020",
-    expiry: "05/09/2024",
-    status: "ساري",
-    icon: Award,
-    description: "عضوية معتمدة في غرفة الرياض للأعمال التجارية والصناعية",
-    file: "/certificates/champer.webp",
-    features: [
-      "رقم العضوية: 588671",
-      "درجة العضوية: الثانية",
-      "النشاط: المقاولات",
-      "الحالة: عضو فعال",
-    ],
-  },
-  {
-    id: 5,
-    title: "منشآت",
-    titleEn: "Monshaat Certificate",
-    issuer: "هيئة المنشآت الصغيرة والمتوسطة",
+    title: "شهادة منشآت",
+    issuer: "الهيئة العامة للمنشآت الصغيرة والمتوسطة",
+    field: "رقم الشهادة",
     number: "26116304878",
-    date: "26/01/2026",
-    expiry: "ساري",
-    status: "ساري",
-    icon: CheckCircle2,
-    description: "شهادة معتمدة من هيئة المنشآت الصغيرة والمتوسطة كمنشأة وطنية",
-    file: "/certificates/monshaat.webp",
-    features: [
-      "رقم الشهادة: 26116304878",
-      "التصنيف: منشأة وطنية",
-      "الدعم: مؤهل للبرامج",
-      "الحالة: معتمد",
-    ],
+    copy: { src: "/certificates/monshaat.webp", issued: "26 يناير 2026", width: 842, height: 595 },
   },
   {
-    id: 6,
-    title: "وزارة الاستثمار",
-    titleEn: "Ministry of Investment",
+    title: "عضوية غرفة الرياض",
+    issuer: "غرفة الرياض",
+    field: "رقم العضوية",
+    number: "588671",
+  },
+  {
+    title: "التأمينات الاجتماعية",
+    issuer: "المؤسسة العامة للتأمينات الاجتماعية",
+    field: "رقم الاشتراك",
+    number: "601875632",
+  },
+  {
+    title: "تسجيل الاستثمار",
     issuer: "وزارة الاستثمار",
+    field: "رقم التسجيل",
     number: "24926246905",
-    date: "01/01/2026",
-    expiry: "ساري",
-    status: "ساري",
-    icon: Building,
-    description: "شهادة تسجيل الاستثمار معتمدة من وزارة الاستثمار السعودية",
-    file: "/certificates/investment-cr.webp",
-    features: [
-      "رقم التسجيل: 24926246905",
-      "رأس المال: 100,000 ريال",
-      "الكيان: شركة ذات مسؤولية محدودة",
-      "الحالة: نشط",
-    ],
   },
 ];
 
-type Cert = (typeof certificates)[0];
+function DocumentAction({ record }: { record: DocumentRecord }) {
+  const { title, copy, issuer } = record;
+  const actionClass = "inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-amber-900 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-amber-700";
 
-// ملاحظة: أبعاد افتراضية لتثبيت الـ layout وتقليل CLS داخل الـ Dialog
-// إذا بدك أبعاد دقيقة 100%: ابعتلي مقاسات الصور (أو أسماءها وأنا بعطيك أبعاد مقترحة لكل وحدة)
-const DIALOG_IMG_W = 1200;
-const DIALOG_IMG_H = 1600;
-
-export default function Certificates() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const [selectedCertificate, setSelectedCertificate] = useState<Cert | null>(
-    null
-  );
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1 }
+  if (!copy) {
+    return (
+      <a
+        href={`mailto:info@pybcco.com?subject=${encodeURIComponent("استفسار عن " + title)}`}
+        aria-label={`استفسر عن ${title} بالبريد الإلكتروني`}
+        className={actionClass}
+      >
+        <Mail size={17} aria-hidden /> استفسر بالبريد
+      </a>
     );
-
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
+  }
 
   return (
-    <section
-      id="certificates"
-      ref={sectionRef}
-      className="section-padding bg-white relative overflow-hidden"
-    >
-      {/* Background Pattern */}
-      <div className="absolute top-0 left-0 w-1/2 h-full bg-gold/5 skew-x-12 -translate-x-1/4" />
-
-      <div className="container-custom relative z-10">
-        {/* Section Header */}
-        <div
-          className={`text-center mb-16 transition-all duration-700 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-          }`}
-        >
-          <span className="inline-block bg-gold/10 text-gold-dark px-4 py-2 rounded-full text-sm font-semibold mb-4">
-            الشهادات والتراخيص
-          </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            معتمدون و<span className="text-gold">مرخصون رسمياً</span>
-          </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto text-lg">
-            نحمل جميع التراخيص والشهادات اللازمة لممارسة أعمال المقاولات في المملكة
-            العربية السعودية
-          </p>
-        </div>
-
-        {/* Certificates Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {certificates.map((cert, index) => (
-            <div
-              key={cert.id}
-              className={`group bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 hover-lift border border-gray-100 ${
-                isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-              }`}
-              style={{ transitionDelay: `${200 + index * 100}ms` }}
-            >
-              {/* Icon */}
-              <div className="w-16 h-16 bg-gold/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-gold transition-colors">
-                <cert.icon className="w-8 h-8 text-gold group-hover:text-black transition-colors" />
-              </div>
-
-              {/* Content */}
-              <h3 className="text-xl font-bold text-gray-900 mb-1 group-hover:text-gold transition-colors">
-                {cert.title}
-              </h3>
-              <p className="text-gray-400 text-sm mb-4">{cert.titleEn}</p>
-
-              <div className="space-y-2 mb-6">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">الجهة المصدرة:</span>
-                  <span className="font-semibold text-gray-900">{cert.issuer}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">رقم الشهادة:</span>
-                  <span className="font-semibold text-gray-900" dir="ltr">
-                    {cert.number}
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">تاريخ الإصدار:</span>
-                  <span className="font-semibold text-gray-900">{cert.date}</span>
-                </div>
-              </div>
-
-              {/* Status + Action */}
-              <div className="flex items-center justify-between">
-                <span
-                  className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                    cert.status === "ساري"
-                      ? "bg-green-100 text-green-700"
-                      : "bg-yellow-100 text-yellow-700"
-                  }`}
-                >
-                  {cert.status}
-                </span>
-
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-gold hover:text-gold-dark hover:bg-gold/10"
-                  aria-label={`عرض شهادة ${cert.title}`}
-                  onClick={() => setSelectedCertificate(cert)}
-                >
-                  عرض الشهادة
-                  <ExternalLink className="w-4 h-4 mr-1" />
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Trust Badge */}
-        <div
-          className={`mt-16 text-center transition-all duration-700 delay-700 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-          }`}
-        >
-          <div className="inline-flex items-center gap-4 bg-gray-50 rounded-2xl px-8 py-6 border border-gray-100">
-            <div className="w-16 h-16 bg-gold rounded-xl flex items-center justify-center">
-              <Shield className="w-8 h-8 text-black" />
-            </div>
-            <div className="text-right">
-              <h3 className="text-xl font-bold text-gray-900 mb-1">
-                شركة موثوقة ومعتمدة
-              </h3>
-              <p className="text-gray-600">
-                جميع شهاداتنا وتراخيصنا محدثة ومعتمدة من الجهات الرسمية
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Dialog */}
-      <Dialog
-        open={!!selectedCertificate}
-        onOpenChange={() => setSelectedCertificate(null)}
+    <Dialog>
+      <DialogTrigger className={actionClass} aria-label={`عرض ${title}`}>
+        <FileText size={17} aria-hidden /> عرض الوثيقة
+      </DialogTrigger>
+      <DialogContent
+        dir="rtl"
+        showCloseButton={false}
+        className="max-h-[90dvh] w-[calc(100%-1.5rem)] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-3xl"
       >
-        <DialogContent className="max-w-3xl" dir="rtl">
-          {selectedCertificate && (
-            <>
-              <DialogHeader>
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-16 h-16 bg-gold/10 rounded-2xl flex items-center justify-center">
-                    <selectedCertificate.icon className="w-8 h-8 text-gold" />
-                  </div>
-                  <div>
-                    <DialogTitle className="text-xl font-bold text-gray-900">
-                      {selectedCertificate.title}
-                    </DialogTitle>
-                    <DialogDescription className="text-gray-500">
-                      {selectedCertificate.titleEn}
-                    </DialogDescription>
-                  </div>
-                </div>
-              </DialogHeader>
+        <DialogHeader className="flex-row items-center justify-between border-b border-stone-200 px-4 py-2 text-right sm:text-right">
+          <DialogTitle className="text-base font-bold leading-7 text-stone-950 sm:text-lg">{title}</DialogTitle>
+          <DialogClose
+            aria-label="إغلاق نافذة الوثيقة"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-stone-100 text-black hover:bg-stone-200"
+          >
+            <X size={20} aria-hidden />
+          </DialogClose>
+        </DialogHeader>
+        <div className="min-h-0 overflow-y-auto overscroll-contain p-4" tabIndex={0} role="region" aria-label={title}>
+          <DialogDescription className="mb-3 leading-6 text-stone-700">
+            {issuer}، تاريخ الإصدار {copy.issued}
+          </DialogDescription>
+          <img
+            src={copy.src}
+            alt={`${title} لشركة بنيان الهرم للمقاولات`}
+            width={copy.width}
+            height={copy.height}
+            className="h-auto w-full"
+          />
+        </div>
+        <div className="flex items-center justify-between gap-2 border-t border-stone-200 px-3 py-2">
+          <a href={copy.src} target="_blank" rel="noopener noreferrer" className={actionClass}>
+            فتح الأصل <ExternalLink size={16} aria-hidden />
+          </a>
+          <DialogClose className="min-h-11 rounded-xl bg-gold px-5 font-bold text-black hover:bg-gold-400">
+            إغلاق
+          </DialogClose>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
-              {/* محتوى الشهادة */}
-              {selectedCertificate.file ? (
-                <div className="rounded-xl overflow-hidden border bg-white">
-                  <img
-                    src={selectedCertificate.file}
-                    alt={selectedCertificate.title}
-                    width={DIALOG_IMG_W}
-                    height={DIALOG_IMG_H}
-                    className="w-full h-auto object-contain"
-                    loading="eager"
-                    decoding="async"
-                  />
-                </div>
-              ) : (
-                <div className="bg-gray-50 rounded-xl p-4 space-y-3">
-                  <h4 className="font-bold text-gray-900">تفاصيل الشهادة:</h4>
-                  {selectedCertificate.features.map((feature, idx) => (
-                    <div key={idx} className="flex items-center gap-2 text-gray-700">
-                      <CheckCircle2 className="w-4 h-4 text-gold" />
-                      {feature}
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* الوصف + معلومات مختصرة (مرة واحدة فقط) */}
-              <div className="space-y-4 mt-4">
-                <p className="text-gray-600">{selectedCertificate.description}</p>
-
-                <div className="bg-gray-50 rounded-xl p-4 space-y-3">
-                  <h4 className="font-bold text-gray-900">معلومات مختصرة:</h4>
-                  {selectedCertificate.features.map((feature, idx) => (
-                    <div key={idx} className="flex items-center gap-2 text-gray-700">
-                      <CheckCircle2 className="w-4 h-4 text-gold" />
-                      {feature}
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex gap-3 pt-2">
-                  <Button
-                    className="flex-1 bg-gold hover:bg-gold/90 text-black font-bold"
-                    aria-label="إغلاق نافذة الشهادة"
-                    onClick={() => setSelectedCertificate(null)}
-                  >
-                    إغلاق
-                  </Button>
-                </div>
+export default function Certificates() {
+  return (
+    <section id="certificates" dir="rtl" aria-labelledby="documents-heading" className="scroll-mt-16 bg-stone-50 px-4 py-12 text-stone-950 sm:py-16">
+      <div className="container-custom">
+        <h2 id="documents-heading" className="text-2xl font-extrabold leading-relaxed sm:text-4xl">
+          وثائق بنيان الهرم للمقاولات
+        </h2>
+        <p className="mb-6 mt-2 max-w-2xl leading-8 text-stone-700">
+          يمكنك الاطلاع على النسخ المنشورة هنا، أو مراسلتنا للحصول على نسخة حديثة عند التعاقد.
+        </p>
+        <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {documents.map((record) => (
+            <li key={record.title} className="rounded-2xl border border-stone-200 bg-white px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-2">
+                <h3 className="font-extrabold">{record.title}</h3>
+                <DocumentAction record={record} />
               </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+              <div className="mt-1 flex flex-wrap justify-between gap-1 text-sm leading-6 text-stone-700">
+                <span>{record.field}</span>
+                <bdi dir="ltr" className="font-bold tabular-nums text-stone-900">{record.number}</bdi>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

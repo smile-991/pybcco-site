@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Handshake, Building2, Star } from "lucide-react";
+import { Handshake } from "lucide-react";
 
 const LOGOS = [
   "kafd",
@@ -24,7 +24,7 @@ function SmartLogo({ name }: { name: string }) {
     <img
       src={src}
       alt={`شعار ${name}`}
-      className="h-14 w-auto object-contain opacity-95 hover:opacity-100 transition-all duration-300"
+      className="h-11 w-full max-w-36 sm:h-14 object-contain opacity-95 hover:opacity-100 transition-all duration-300"
       loading="lazy"
       decoding="async"
       onError={() => {
@@ -62,60 +62,37 @@ export default function Partners() {
     <section
       id="partners"
       ref={sectionRef}
-      className="section-padding bg-gray-50 relative overflow-hidden"
+      className="px-4 py-9 sm:py-16 bg-gray-50 relative overflow-hidden"
     >
       <div className="container-custom relative z-10">
         {/* Section Header */}
         <div
-          className={`text-center mb-16 transition-all duration-700 ${
+          className={`text-center mb-6 transition-all duration-700 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
           }`}
         >
-          <span className="inline-block bg-gold/10 text-gold-dark px-4 py-2 rounded-full text-sm font-semibold mb-4">
+          <span className="inline-block bg-gold/10 text-amber-800 px-4 py-2 rounded-full text-sm font-semibold mb-4">
             شركاؤنا
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            نفخر بـ <span className="text-gold">شراكتنا</span> مع كبرى الشركات
+            نفخر بـ <span className="text-amber-800">شراكتنا</span> مع كبرى الشركات
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto text-lg">
             نعمل مع نخبة من الشركات والمؤسسات الرائدة في المملكة العربية السعودية
           </p>
         </div>
 
-        {/* Stats */}
-        <div
-          className={`grid grid-cols-3 gap-6 mb-16 max-w-3xl mx-auto transition-all duration-700 delay-100 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-          }`}
-        >
-          <div className="bg-white rounded-2xl p-6 text-center shadow-lg border border-gray-100">
-            <Handshake className="w-10 h-10 text-gold mx-auto mb-3" />
-            <div className="text-3xl font-bold text-gray-900 mb-1">15+</div>
-            <div className="text-gray-500 text-sm">شريك نجاح</div>
-          </div>
-          <div className="bg-white rounded-2xl p-6 text-center shadow-lg border border-gray-100">
-            <Building2 className="w-10 h-10 text-gold mx-auto mb-3" />
-            <div className="text-3xl font-bold text-gray-900 mb-1">90+</div>
-            <div className="text-gray-500 text-sm">مشروع مشترك</div>
-          </div>
-          <div className="bg-white rounded-2xl p-6 text-center shadow-lg border border-gray-100">
-            <Star className="w-10 h-10 text-gold mx-auto mb-3" />
-            <div className="text-3xl font-bold text-gray-900 mb-1">100%</div>
-            <div className="text-gray-500 text-sm">رضا العملاء</div>
-          </div>
-        </div>
-
         {/* Clients Logos */}
         <div
-          className={`mt-12 transition-all duration-700 delay-200 ${
+          className={`mt-5 transition-all duration-700 delay-200 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
           }`}
         >
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8 items-center">
+          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-5 items-center">
             {LOGOS.map((name, index) => (
               <div
                 key={index}
-                className="bg-white rounded-2xl p-6 flex items-center justify-center shadow-md border border-gray-100 hover:shadow-xl transition-all duration-300"
+                className="bg-white rounded-xl p-2 sm:p-5 flex items-center justify-center shadow-md border border-gray-100 hover:shadow-xl transition-all duration-300"
               >
                 <SmartLogo name={name} />
               </div>
@@ -125,11 +102,11 @@ export default function Partners() {
 
         {/* Become Partner CTA */}
         <div
-          className={`mt-16 text-center transition-all duration-700 delay-700 ${
+          className={`mt-6 text-center transition-all duration-700 delay-700 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
           }`}
         >
-          <div className="bg-gradient-to-r from-gold/20 to-gold/5 rounded-2xl p-8 max-w-2xl mx-auto border border-gold/20">
+          <div className="bg-gradient-to-r from-gold/20 to-gold/5 rounded-2xl p-4 sm:p-8 max-w-2xl mx-auto border border-gold/20">
             <Handshake className="w-16 h-16 text-gold mx-auto mb-4" />
             <h3 className="text-2xl font-bold text-gray-900 mb-3">
               كن شريكاً في النجاح

@@ -195,12 +195,6 @@ function buildLocalBusinessJsonLd(): JsonLd {
 
     hasMap: ENTITY.hasMap,
 
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "5",
-      reviewCount: "19",
-    },
-
     parentOrganization: {
       "@id": `${ENTITY.siteUrl}/#organization`,
     },

@@ -120,7 +120,7 @@ export default function Team() {
     <section
       id="team"
       ref={sectionRef}
-      className="section-padding bg-gray-50 relative overflow-hidden"
+      className="px-4 py-10 sm:py-16 bg-gray-50 relative overflow-hidden"
     >
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
@@ -140,11 +140,11 @@ export default function Team() {
             isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
           }`}
         >
-          <span className="inline-block bg-gold/10 text-gold-dark px-3 py-1.5 rounded-full text-xs font-semibold mb-3">
+          <span className="inline-block bg-gold/10 text-amber-800 px-3 py-1.5 rounded-full text-xs font-semibold mb-3">
             فريق العمل
           </span>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-3">
-            نخبة من <span className="text-gold">المختصين والمحترفين</span>
+            نخبة من <span className="text-amber-800">المختصين والمحترفين</span>
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto text-base sm:text-lg">
             فريق عمل متخصص يضم مهندسين ومشرفين وعمال مدربين بعناية لتحقيق رؤية الشركة
@@ -152,7 +152,7 @@ export default function Team() {
         </div>
 
         {/* Team Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-5">
           {teamMembers.map((member, index) => (
             <div
               key={member.id}
@@ -162,7 +162,7 @@ export default function Team() {
               style={{ transitionDelay: `${200 + index * 80}ms` }}
             >
               {/* Avatar */}
-              <div className="relative pt-5 pb-3 bg-gradient-to-b from-gold/10 to-transparent">
+              <div className="relative hidden sm:block pt-5 pb-3 bg-gradient-to-b from-gold/10 to-transparent">
                 <div className="w-20 h-20 mx-auto bg-gray-200 rounded-full overflow-hidden border-4 border-white shadow">
                   {member.image ? (
                     <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
@@ -175,16 +175,16 @@ export default function Team() {
               </div>
 
               {/* Content */}
-              <div className="p-4 text-center">
+              <div className="p-2.5 sm:p-4 text-center">
                 <h3 className="text-base font-bold text-gray-900 mb-0.5 group-hover:text-gold transition-colors">
                   {member.name}
                 </h3>
-                <p className="text-gray-500 text-xs mb-1">{member.nameEn}</p>
-                <p className="text-gold font-semibold text-sm mb-3">{member.position}</p>
+                <p className="text-gray-600 text-xs mb-1">{member.nameEn}</p>
+                <p className="text-amber-800 font-semibold text-sm mb-3">{member.position}</p>
 
                 <Button
                   variant="ghost"
-                  className="mt-2 text-gold hover:text-gold-dark hover:bg-gold/10 h-9 px-3"
+                  className="text-stone-900 underline decoration-amber-500 hover:bg-gold/10 min-h-11 px-3"
                   onClick={() => setSelectedMember(member)}
                 >
                   المزيد
@@ -240,7 +240,7 @@ export default function Team() {
                 <DialogTitle className="text-lg font-bold text-gray-900">
                   {selectedMember.name}
                 </DialogTitle>
-                <DialogDescription className="text-gold font-semibold">
+                <DialogDescription className="text-amber-800 font-semibold">
                   {selectedMember.position}
                 </DialogDescription>
               </DialogHeader>
