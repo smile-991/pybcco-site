@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import SeoHead from "@/components/SeoHead";
+import { estimateLevelLabel } from "@/lib/signupInputs";
+import { TAX_NOTE } from "@/lib/estimateRates";
 
 type ActivatedUser = {
   phone: string;
@@ -27,7 +29,7 @@ type RequestProjectState = {
 
 const STORAGE_KEY = "pybcco_activated_user";
 
-function money(value: any) {
+function money(value?: number) {
   const x = Number(value || 0);
   return new Intl.NumberFormat("ar-SA").format(x);
 }
@@ -36,14 +38,11 @@ function workTypeLabel(value?: string) {
   if (!value) return "-";
   if (value === "finishing") return "تشطيب";
   if (value === "bone") return "عظم";
-  return value;
-}
-
-function levelLabel(value?: string) {
-  if (!value) return "-";
-  if (value === "commercial") return "تجاري";
-  if (value === "standard") return "قياسي";
-  if (value === "luxury") return "فاخر";
+  if (value === "turnkey") return "تسليم مفتاح";
+  if (value === "full") return "تشطيب كامل";
+  if (value === "bone_to_finish") return "تشطيب عظم إلى تسليم";
+  if (value === "renovation") return "ترميم / تجديد";
+  if (value === "apartment") return "تشطيب شقة";
   return value;
 }
 
@@ -52,6 +51,9 @@ export default function RequestProjectPage() {
   const location = useLocation();
 
   const state = (location.state || {}) as RequestProjectState;
+  const structural = state.work_type === "bone" || state.finishing_level === "bone";
+  const level = estimateLevelLabel(state.finishing_level || "");
+  const area = Number(state.area);
 
   const [activatedUser, setActivatedUser] = useState<ActivatedUser | null>(null);
   const [checkingUser, setCheckingUser] = useState(true);
@@ -265,27 +267,29 @@ export default function RequestProjectPage() {
             <h2 className="text-lg font-bold text-black">ملخص التقدير المختار</h2>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
             <div className="rounded-xl bg-gray-50 p-4">
               <div className="mb-2 text-sm text-gray-500">نوع العمل</div>
               <div className="font-bold text-black">
-                {workTypeLabel(state.work_type)}
+                {workTypeLabel(structural ? "bone" : state.work_type)}
               </div>
             </div>
 
-            <div className="rounded-xl bg-gray-50 p-4">
-              <div className="mb-2 text-sm text-gray-500">المستوى</div>
-              <div className="font-bold text-black">
-                {levelLabel(state.finishing_level)}
+            {!structural && level && (
+              <div className="rounded-xl bg-gray-50 p-4">
+                <div className="mb-2 text-sm text-gray-500">
+                  {state.finishing_level === "boq" ? "طريقة التقدير" : "مستوى التشطيب"}
+                </div>
+                <div className="font-bold text-black">{level}</div>
               </div>
-            </div>
+            )}
 
-            <div className="rounded-xl bg-gray-50 p-4">
-              <div className="mb-2 text-sm text-gray-500">المساحة</div>
-              <div className="font-bold text-black">
-                {Number(state.area || 0)} م²
+            {Number.isFinite(area) && area > 0 && (
+              <div className="rounded-xl bg-gray-50 p-4">
+                <div className="mb-2 text-sm text-gray-500">المساحة</div>
+                <div className="font-bold text-black">{money(area)} م²</div>
               </div>
-            </div>
+            )}
 
             <div className="rounded-xl bg-yellow-50 p-4 border border-yellow-200">
               <div className="mb-2 text-sm text-gray-600">الإجمالي التقديري</div>
@@ -295,10 +299,13 @@ export default function RequestProjectPage() {
             </div>
           </div>
 
-          <div className="mt-4 rounded-xl bg-gray-50 p-4">
-            <div className="text-sm text-gray-500">عدد البنود التفصيلية</div>
-            <div className="mt-1 font-bold text-black">{itemsCount} بند</div>
-          </div>
+          {itemsCount > 0 && (
+            <div className="mt-4 rounded-xl bg-gray-50 p-4">
+              <div className="text-sm text-gray-500">عدد البنود التفصيلية</div>
+              <div className="mt-1 font-bold text-black">{itemsCount}</div>
+            </div>
+          )}
+          <p className="mt-3 text-sm leading-7 text-gray-600">{TAX_NOTE}</p>
         </div>
 
         <div className="rounded-2xl border bg-white p-6 shadow-sm">

@@ -1,7 +1,9 @@
-import { ArrowDown, ArrowLeft, ChevronLeft, MapPin } from "lucide-react";
+import { ArrowDown, ArrowLeft, Calculator, ChevronLeft, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
+import BathroomEstimate from "@/components/BathroomEstimate";
 import ProjectQuote from "@/components/ProjectQuote";
 import SeoHead from "@/components/SeoHead";
+import { bathroomGuide, bathroomService, tuwaiqProjectId } from "@/data/bathroomPrices";
 
 const site = "https://pybcco.com";
 const canonical = `${site}/bathroom-renovation-riyadh/`;
@@ -10,7 +12,6 @@ const description =
   "اطلب عرض سعر لترميم حمامك في الرياض. نحدد معك أعمال السباكة والعزل والبلاط والأدوات الصحية حسب حالة الحمام. شاهد صور تنفيذنا في حي طويق.";
 const cover = "/projects/toaiq/toaiq-bathroom-renovation-06.webp";
 const coverAlt = "مغسلة ومرآة ورفوف جدارية مضاءة من مشروع ترميم حمامات بحي طويق";
-const costGuide = "/engineering-insights/cost/bathroom-renovation-cost-riyadh/";
 
 const jsonLd = [
   {
@@ -78,13 +79,13 @@ export default function BathroomRenovationRiyadh() {
                 اطلب عرض سعر لحمامك
                 <ArrowDown size={18} aria-hidden="true" />
               </a>
-              <Link
-                to={costGuide}
+              <a
+                href="#bathroom-estimate"
                 className="inline-flex min-h-12 w-full items-center justify-center gap-2 font-bold text-white hover:text-gold lg:w-auto"
               >
-                كم يكلف الترميم؟
-                <ArrowLeft size={17} aria-hidden="true" />
-              </Link>
+                <Calculator size={18} aria-hidden="true" />
+                احسب تكلفة الترميم
+              </a>
             </div>
           </div>
 
@@ -104,7 +105,9 @@ export default function BathroomRenovationRiyadh() {
           </figure>
         </section>
 
-        <section className="border-t border-white/15 py-10 md:py-14">
+        <BathroomEstimate />
+
+        <section className="py-10 md:py-14">
           <h2 className="text-2xl font-extrabold leading-relaxed md:text-3xl">
             ما الذي يشمله عرض السعر؟
           </h2>
@@ -126,12 +129,16 @@ export default function BathroomRenovationRiyadh() {
               </p>
             </div>
           </div>
+          <Link to={bathroomGuide} className="mt-4 inline-flex min-h-12 items-center gap-2 font-bold text-gold hover:underline">
+            دليل تكلفة ترميم الحمام حسب البند
+            <ArrowLeft size={17} aria-hidden="true" />
+          </Link>
         </section>
       </div>
 
       <ProjectQuote initialService="bathroom" />
 
-      <section className="mx-auto grid max-w-6xl items-center gap-7 px-5 pt-12 sm:px-8 md:grid-cols-2 md:gap-12">
+      <section id="tuwaiq-project" className="mx-auto grid max-w-6xl scroll-mt-20 items-center gap-7 px-5 pt-12 sm:px-8 md:grid-cols-2 md:gap-12">
         <div>
           <h2 className="text-2xl font-extrabold leading-relaxed md:text-3xl">
             من موقع التنفيذ في حي طويق
@@ -145,10 +152,19 @@ export default function BathroomRenovationRiyadh() {
             إذا رغبت في تنفيذ تفاصيل مشابهة، أرفق في محادثة واتساب صورة من مدخل
             الحمام وأخرى لمنطقة الدش، واذكر ما ترغب بتغييره.
           </p>
-          <a href="#project-quote" className="mt-3 inline-flex min-h-12 items-center gap-2 font-bold text-gold hover:underline">
-            اطلب تسعير الترميم
-            <ArrowLeft size={18} aria-hidden="true" />
-          </a>
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link
+              to={`${bathroomService}?project=${tuwaiqProjectId}#bathroom-estimate`}
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold px-4 font-bold text-black hover:bg-gold-300"
+            >
+              <Calculator size={18} aria-hidden="true" />
+              احسب تكلفة مشابهة
+            </Link>
+            <a href="#project-quote" className="inline-flex min-h-12 items-center gap-2 font-bold text-gold hover:underline">
+              اطلب تسعير الترميم
+              <ArrowLeft size={18} aria-hidden="true" />
+            </a>
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <img

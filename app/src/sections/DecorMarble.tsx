@@ -1,3 +1,4 @@
+import DecorProductActions from "@/components/DecorProductActions";
 import RenovationLinks from "@/components/RenovationLinks";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -7,7 +8,6 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Calculator,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SeoHead from "@/components/SeoHead";
@@ -627,7 +627,7 @@ export default function DecorMarble() {
                 <article
                   key={p.id}
                   id={p.id}
-                  className="rounded-2xl border border-gray-200 overflow-hidden bg-white shadow-sm hover:shadow-md transition"
+                  className="scroll-mt-20 rounded-2xl border border-gray-200 overflow-hidden bg-white shadow-sm hover:shadow-md transition"
                 >
                   <div className="aspect-[4/3] bg-gray-100 cursor-zoom-in">
                     <SmartImg
@@ -644,7 +644,7 @@ export default function DecorMarble() {
 
                       <div className="flex items-center gap-2">
                         {p.popular && (
-                          <span className="text-[11px] px-2 py-1 rounded-full bg-gold/15 text-gold font-bold whitespace-nowrap">
+                          <span className="text-[11px] px-2 py-1 rounded-full bg-gold/15 text-amber-900 font-bold whitespace-nowrap">
                             الأكثر طلباً
                           </span>
                         )}
@@ -669,20 +669,13 @@ export default function DecorMarble() {
                       </div>
                     </div>
 
-                    <div className="mt-5 flex gap-3">
-                      <Button asChild className="flex-1 bg-gold hover:bg-gold/90 text-black font-bold">
-                        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
-                          طلب/استفسار
-                        </a>
-                      </Button>
-
-                      <Button asChild variant="outline" className="font-bold">
-                        <a href="/villa-finishing-price-riyadh">
-                          <Calculator className="w-4 h-4 ml-2" />
-                          احسب
-                        </a>
-                      </Button>
-                    </div>
+                    <DecorProductActions
+                      category="marble"
+                      model={p.id}
+                      dimensions={DIMENSIONS}
+                      boardPrice={PRICE_BOARD_SAR}
+                      installationPrice={INSTALL_PER_M2_SAR}
+                    />
 
                     {/* صور إضافية */}
                     {imgs.length > 1 && (

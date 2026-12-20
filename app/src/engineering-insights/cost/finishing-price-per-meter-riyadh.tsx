@@ -1,3 +1,5 @@
+import { FINISHING_RATES, TAX_NOTE } from "@/lib/estimateRates";
+import FinishingEstimateTable from "./FinishingEstimateTable";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import SeoHead from "@/components/SeoHead";
@@ -9,14 +11,16 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-type JsonLd = Record<string, any>;
+type JsonLd = Record<string, unknown>;
 
 const SITE_URL = "https://pybcco.com";
 const CANONICAL =
   "https://pybcco.com/engineering-insights/cost/finishing-price-per-meter-riyadh";
 
 const DATE_PUBLISHED = "2026-03-06";
-const DATE_MODIFIED = "2026-03-06";
+const DATE_MODIFIED = "2026-12-20";
+
+const finishingAnswer = `تقدّر حاسبة بنيان الهرم تكلفة تشطيب المتر المسطح بعد اكتمال العظم بنحو ${FINISHING_RATES.commercial} ريال للمستوى التجاري و${FINISHING_RATES.standard} ريال للقياسي و${FINISHING_RATES.luxury} ريال للفاخر. تتغير التكلفة الفعلية باختلاف المواد والتصميم ونطاق التنفيذ. ${TAX_NOTE}`;
 
 function buildArticleJsonLd(): JsonLd {
   return {
@@ -66,8 +70,7 @@ function buildFaqJsonLd(): JsonLd {
         name: "كم سعر متر التشطيب في الرياض؟",
         acceptedAnswer: {
           "@type": "Answer",
-          text:
-            "لا يوجد رقم ثابت يصلح لجميع المشاريع، لأن سعر متر التشطيب في الرياض يتغير بحسب مستوى التشطيب ونوعية المواد ونطاق الأعمال والتفاصيل المعمارية.",
+          text: finishingAnswer,
         },
       },
       {
@@ -202,10 +205,7 @@ export default function FinishingPricePerMeterRiyadh() {
           <div className="mt-8 rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-6">
             <h2 className="text-xl font-bold">الخلاصة السريعة</h2>
             <p className="mt-3 leading-relaxed opacity-90">
-              <strong>سعر متر التشطيب في الرياض</strong> لا يكون رقمًا موحدًا
-              لكل المشاريع، بل يتغير بحسب مستوى التشطيب، ونوعية المواد، والتصميم،
-              والتفاصيل التنفيذية، ونطاق الأعمال. لذلك يمكن استخدامه كتقدير
-              مبدئي فقط، وليس كسعر نهائي للتعاقد.
+              {finishingAnswer}
             </p>
           </div>
 
@@ -272,9 +272,8 @@ export default function FinishingPricePerMeterRiyadh() {
             نطاقات تقريبية حسب مستوى التشطيب
           </h2>
           <p className="mt-4 leading-relaxed opacity-90">
-            من الناحية العملية، يمكن تقسيم التشطيب إلى مستويات رئيسية، ولكل
-            مستوى نطاق تقريبي مختلف. والجدول التالي لا يمثل عرض سعر ثابت، لكنه
-            يساعد على فهم الصورة بشكل مبسط:
+            هذه تقديرات الحاسبة لتشطيب فيلا قائمة على العظم. يقابل المستوى الاقتصادي في هذا المثال
+            خيار «تجاري» في الحاسبة، ويقابل المستوى المتوسط خيار «قياسي».
           </p>
 
           <div className="mt-6 overflow-x-auto rounded-2xl border">
@@ -289,14 +288,14 @@ export default function FinishingPricePerMeterRiyadh() {
               <tbody>
                 <tr className="border-t">
                   <td className="p-4">اقتصادي</td>
-                  <td className="p-4">حوالي 1200 ريال</td>
+                  <td className="p-4">{FINISHING_RATES.commercial} ريال</td>
                   <td className="p-4">
                     مناسب للميزانيات المضبوطة مع مواد عملية ومستوى بسيط ومنظم.
                   </td>
                 </tr>
                 <tr className="border-t">
                   <td className="p-4">متوسط</td>
-                  <td className="p-4">1400 – 1600 ريال</td>
+                  <td className="p-4">{FINISHING_RATES.standard} ريال</td>
                   <td className="p-4">
                     توازن جيد بين الجودة والمظهر والتكلفة، وهو الأكثر شيوعًا في
                     كثير من المشاريع السكنية.
@@ -304,7 +303,7 @@ export default function FinishingPricePerMeterRiyadh() {
                 </tr>
                 <tr className="border-t">
                   <td className="p-4">فاخر</td>
-                  <td className="p-4">1700 ريال أو أكثر</td>
+                  <td className="p-4">{FINISHING_RATES.luxury} ريال</td>
                   <td className="p-4">
                     مواد أعلى جودة وتفاصيل أكثر واهتمام أكبر بالعناصر الجمالية
                     والتنفيذية.
@@ -324,44 +323,19 @@ export default function FinishingPricePerMeterRiyadh() {
             مثال تطبيقي: فيلا 300 متر
           </h2>
           <p className="mt-4 leading-relaxed opacity-90">
-            لنفترض أن لديك مشروع فيلا بمساحة <strong>300 متر مسطح</strong>،
-            وتريد فقط تصورًا أوليًا للمبلغ المتوقع بناءً على سعر متر التشطيب.
-            في هذه الحالة يمكن استخدام الحساب التالي:
+            لنفترض أن مجموع مسطحات الأدوار والملحق <strong>300 م²</strong> وأن أعمال العظم مكتملة.
+            اضرب هذه المساحة بسعر المتر للمستوى الذي تختاره.
           </p>
 
-          <div className="mt-6 overflow-x-auto rounded-2xl border">
-            <table className="w-full text-sm">
-              <thead className="bg-muted/60">
-                <tr>
-                  <th className="p-4 text-right font-bold">المستوى</th>
-                  <th className="p-4 text-right font-bold">سعر المتر</th>
-                  <th className="p-4 text-right font-bold">التكلفة التقريبية</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-t">
-                  <td className="p-4">اقتصادي</td>
-                  <td className="p-4">1200 ريال</td>
-                  <td className="p-4">360,000 ريال تقريبًا</td>
-                </tr>
-                <tr className="border-t">
-                  <td className="p-4">متوسط</td>
-                  <td className="p-4">1400 – 1600 ريال</td>
-                  <td className="p-4">420,000 – 480,000 ريال تقريبًا</td>
-                </tr>
-                <tr className="border-t">
-                  <td className="p-4">فاخر</td>
-                  <td className="p-4">1700 ريال أو أكثر</td>
-                  <td className="p-4">510,000 ريال تقريبًا أو أكثر</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <FinishingEstimateTable area={300} />
 
           <p className="mt-4 leading-relaxed opacity-90">
-            هذا المثال ليس عرض سعر نهائي، لكنه مفيد جدًا لبناء صورة أولية عن
-            الفروق بين المستويات. وفي كثير من الأحيان، مجرد فهم هذا الفرق يوفر
-            على العميل وقتًا طويلًا من المقارنات غير الدقيقة.
+            إذا كانت 300 م² مساحة الأرض، تختلف المسطحات باختلاف عدد الأدوار والملحق.
+            استخدم{" "}
+            <Link to="/villa-construction-cost-calculator-riyadh/?service=finishing" className="font-bold underline underline-offset-4">
+              حاسبة تكلفة الفيلا
+            </Link>{" "}
+            للحصول على تقدير مبدئي للتشطيب، ثم قارن المواد والبنود التي يشملها كل عرض.
           </p>
 
           <h2 className="mt-12 text-2xl font-bold">
@@ -544,11 +518,7 @@ export default function FinishingPricePerMeterRiyadh() {
                 <AccordionTrigger>
                   كم سعر متر التشطيب في الرياض؟
                 </AccordionTrigger>
-                <AccordionContent>
-                  لا يوجد رقم ثابت يصلح لجميع المشاريع، لأن سعر متر التشطيب في
-                  الرياض يتغير بحسب مستوى التشطيب ونوعية المواد ونطاق الأعمال
-                  والتفاصيل المعمارية.
-                </AccordionContent>
+                <AccordionContent>{finishingAnswer}</AccordionContent>
               </AccordionItem>
 
               <AccordionItem value="q2">

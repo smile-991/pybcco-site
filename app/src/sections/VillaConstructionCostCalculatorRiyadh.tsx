@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import SeoHead from "@/components/SeoHead";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { createPortal } from "react-dom";
+import { BONE_RATE, FINISHING_RATES, TURNKEY_RATES, TAX_NOTE } from "@/lib/estimateRates";
 import { trackQuoteClick } from "@/lib/projectQuote";
 
 type ServiceType = "bone" | "finishing" | "turnkey";
@@ -25,20 +27,6 @@ type QuoteRow = {
 };
 
 const ACTIVATED_USER_STORAGE_KEY = "pybcco_activated_user";
-
-const BONE_RATE = 550;
-
-const FINISHING_RATES: Record<Level, number> = {
-  commercial: 700,
-  standard: 900,
-  luxury: 1300,
-};
-
-const TURNKEY_RATES: Record<Level, number> = {
-  commercial: 1250,
-  standard: 1450,
-  luxury: 1850,
-};
 
 const ELEVATOR_PRICES: Record<Level, number> = {
   commercial: 70000,
@@ -103,16 +91,127 @@ function getStreetWidthLabel(streetWidth: StreetWidthCategory) {
   return "أكثر من 30م";
 }
 
+type CalculatorDraft = {
+  serviceType: ServiceType;
+  level: Level;
+  areaCalculationMode: AreaCalculationMode;
+  landArea: string;
+  builtUpArea: string;
+  streetCount: string;
+  streetWidth: StreetWidthCategory;
+  buildRatio: string;
+  hasBasement: boolean;
+  basementRatio: string;
+  hasElevator: boolean;
+  hasPool: boolean;
+  governmentFees: string;
+  hasRoofSeating: boolean;
+  showResult: boolean;
+};
+
+const emptyDraft: CalculatorDraft = {
+  serviceType: "turnkey",
+  level: "standard",
+  areaCalculationMode: "built",
+  landArea: "",
+  builtUpArea: "",
+  streetCount: "1",
+  streetWidth: "lt15",
+  buildRatio: "75",
+  hasBasement: false,
+  basementRatio: "60",
+  hasElevator: false,
+  hasPool: false,
+  governmentFees: "",
+  hasRoofSeating: false,
+  showResult: false,
+};
+
+function normalizeDigits(text: string) {
+  return text
+    .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x660))
+    .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x6f0))
+    .replace(/٫/g, ".")
+    .replace(/،/g, ",");
+}
+
+// Parse decimal commas without inadvertently multiplying a price or an area.
+function readDecimal(raw: string) {
+  let text = normalizeDigits(raw.trim());
+  if (/^\d{1,3}(?:[,٬ ]\d{3})+(?:\.\d{1,2})?$/.test(text)) {
+    text = text.replace(/[,٬ ]/g, "");
+  } else {
+    text = text.replace(",", ".");
+  }
+  if (!/^\d+(?:\.\d{1,2})?$/.test(text)) return NaN;
+  const value = Number(text);
+  return Number.isSafeInteger(Math.round(value * 100)) ? value : NaN;
+}
+
+function suggestedRatio(streetCount: string, width: StreetWidthCategory) {
+  return String(Math.max(BASE_BUILD_RATIO_BY_STREETS[streetCount] + STREET_WIDTH_ADJUSTMENT[width], 60));
+}
+
+function loadDraft(key: string, defaults: CalculatorDraft): CalculatorDraft {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return defaults;
+    const data = JSON.parse(raw) as CalculatorDraft;
+    if (
+      !data || !["turnkey", "bone", "finishing"].includes(data.serviceType) ||
+      !["commercial", "standard", "luxury"].includes(data.level) ||
+      !["built", "land"].includes(data.areaCalculationMode) ||
+      !["1", "2", "3"].includes(data.streetCount) ||
+      !["lt15", "15to30", "gt30"].includes(data.streetWidth) ||
+      !Object.entries(defaults).every(([field, value]) =>
+        typeof data[field as keyof CalculatorDraft] === typeof value)
+    ) return defaults;
+    return data;
+  } catch {
+    return defaults;
+  }
+}
+
+function readActivatedUser(): ActivatedUser | null {
+  try {
+    const raw = localStorage.getItem(ACTIVATED_USER_STORAGE_KEY);
+    const user = raw && JSON.parse(raw);
+    return user?.phone ? user : null;
+  } catch {
+    return null;
+  }
+}
+
 function revealEstimate(element: HTMLDivElement | null) {
   element?.scrollIntoView({ block: "start", behavior: "instant" });
 }
 
 export default function VillaConstructionCostCalculatorRiyadh() {
-  const title = "حاسبة تكلفة بناء فيلا في الرياض 2026 | بنيان الهرم";
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  const level = params.get("level");
+  const service = params.get("service");
+  const initialLevel = level === "commercial" || level === "luxury" ? level : "standard";
+  const initialService = service === "bone" || service === "finishing" ? service : "turnkey";
+  const defaults: CalculatorDraft = {
+    ...emptyDraft,
+    serviceType: initialService,
+    level: initialLevel,
+  };
+  // Keep entry points separate so a deep link cannot replace a different project.
+  const query = service === initialService
+    ? "?service=" + service + (service !== "bone" && level === initialLevel ? "&level=" + level : "")
+    : "";
+  return <ConstructionCalculator key={query} query={query} defaults={defaults} />;
+}
+
+function ConstructionCalculator({ query, defaults }: { query: string; defaults: CalculatorDraft }) {
+  const draftKey = "pybcco.construction.v1" + query;
+  const title = "حاسبة تكلفة بناء فيلا في الرياض | بنيان الهرم";
   const description =
     "حاسبة تفاعلية لتقدير تكلفة بناء فيلا في الرياض حسب مساحة الأرض وعدد الشوارع وعرض الشارع الرئيسي ونوع الخدمة والبدروم والمصعد والمسبح وجلسات السطح. احصل على عرض سعر تقديري واضح قابل للطباعة والحفظ.";
   const canonical =
-    "https://pybcco.com/villa-construction-cost-calculator-riyadh";
+    "https://pybcco.com/villa-construction-cost-calculator-riyadh/";
 
   const faqSchema = {
     "@context": "https://schema.org",
@@ -184,101 +283,59 @@ export default function VillaConstructionCostCalculatorRiyadh() {
     },
   };
 
-  const [activatedUser, setActivatedUser] = useState<ActivatedUser | null>(null);
-
-  const [serviceType, setServiceType] = useState<ServiceType>("turnkey");
-  const [level, setLevel] = useState<Level>("standard");
-
-  const [landArea, setLandArea] = useState<string>("");
-  const [areaCalculationMode, setAreaCalculationMode] =
-    useState<AreaCalculationMode>("built");
-  const [builtUpArea, setBuiltUpArea] = useState<string>("");
-  const [streetCount, setStreetCount] = useState<string>("1");
-  const [streetWidth, setStreetWidth] = useState<StreetWidthCategory>("lt15");
-  const [buildRatio, setBuildRatio] = useState<number>(75);
-
-  const [hasBasement, setHasBasement] = useState(false);
-  const [basementRatio, setBasementRatio] = useState<string>("60");
-
-  const [hasElevator, setHasElevator] = useState(false);
-  const [hasPool, setHasPool] = useState(false);
-
-  const [governmentFees, setGovernmentFees] = useState<string>("");
-
-  const [hasRoofSeating, setHasRoofSeating] = useState(false);
-
-  const [showResult, setShowResult] = useState(false);
+  const [activatedUser] = useState(readActivatedUser);
+  const [draft, setDraft] = useState(() => loadDraft(draftKey, defaults));
   const [isSavingEstimate, setIsSavingEstimate] = useState(false);
-  const [saveMessage, setSaveMessage] = useState<string>("");
+  const [saveMessage, setSaveMessage] = useState("");
+  const {
+    serviceType, level, landArea, areaCalculationMode, builtUpArea,
+    streetCount, streetWidth, basementRatio, hasElevator, hasPool,
+    governmentFees, showResult,
+  } = draft;
+  const isBuiltAreaMode = areaCalculationMode === "built";
+  const hasBasement = !isBuiltAreaMode && draft.hasBasement;
+  const hasRoofSeating = !isBuiltAreaMode && serviceType !== "bone" && draft.hasRoofSeating;
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(ACTIVATED_USER_STORAGE_KEY);
-
-      if (!raw) {
-        setActivatedUser(null);
-        return;
-      }
-
-      const parsed = JSON.parse(raw) as ActivatedUser;
-
-      if (parsed?.phone) {
-        setActivatedUser(parsed);
-      } else {
-        setActivatedUser(null);
-      }
+      sessionStorage.setItem(draftKey, JSON.stringify(draft));
     } catch {
-      setActivatedUser(null);
+      // Browsers can disable storage. The calculator still works in memory.
     }
-  }, []);
+  }, [draft, draftKey]);
 
-  useEffect(() => {
-    const baseRatio = BASE_BUILD_RATIO_BY_STREETS[streetCount] ?? 75;
-    const widthAdjustment = STREET_WIDTH_ADJUSTMENT[streetWidth] ?? 0;
-    const finalRatio = Math.max(baseRatio + widthAdjustment, 60);
-    setBuildRatio(finalRatio);
-  }, [streetCount, streetWidth]);
+  function edit(changes: Partial<CalculatorDraft>) {
+    if (Object.entries(changes).every(([key, value]) => draft[key as keyof CalculatorDraft] === value)) return;
+    setDraft(previous => ({ ...previous, ...changes, showResult: false }));
+    setSaveMessage("");
+  }
 
-  const landAreaNumber = useMemo(() => {
-    const n = Number(landArea);
-    return Number.isFinite(n) ? n : 0;
-  }, [landArea]);
-
-  const builtUpAreaNumber = useMemo(() => {
-    const n = Number(builtUpArea);
-    return Number.isFinite(n) ? n : 0;
-  }, [builtUpArea]);
-
-  const isBuiltAreaMode = areaCalculationMode === "built";
-
-  const governmentFeesNumber = useMemo(() => {
-    const n = Number(governmentFees);
-    return Number.isFinite(n) ? n : 0;
-  }, [governmentFees]);
-
-  const basementRatioNumber = useMemo(() => {
-    const n = Number(basementRatio);
-    return Number.isFinite(n) ? n : 60;
-  }, [basementRatio]);
-
-  const isValid = isBuiltAreaMode
-    ? builtUpAreaNumber > 0
-    : landAreaNumber > 0 && buildRatio > 0;
+  const landAreaNumber = readDecimal(landArea);
+  const builtUpAreaNumber = readDecimal(builtUpArea);
+  const governmentFeesNumber = governmentFees.trim() ? readDecimal(governmentFees) : 0;
+  const buildRatio = readDecimal(draft.buildRatio);
+  const basementRatioNumber = readDecimal(basementRatio);
+  const areaValue = isBuiltAreaMode ? builtUpAreaNumber : landAreaNumber;
+  const areaError = !(areaValue > 0);
+  const ratioError = !isBuiltAreaMode && !(buildRatio > 0 && buildRatio <= 100);
+  const basementError = hasBasement && !(basementRatioNumber > 0 && basementRatioNumber <= 100);
+  const feesError = !Number.isFinite(governmentFeesNumber);
+  const inputsValid = !areaError && !ratioError && !basementError && !feesError;
 
   const groundFloorArea = useMemo(() => {
-    if (!isValid || isBuiltAreaMode) return 0;
+    if (!inputsValid || isBuiltAreaMode) return 0;
     return landAreaNumber * (buildRatio / 100);
-  }, [isValid, isBuiltAreaMode, landAreaNumber, buildRatio]);
+  }, [inputsValid, isBuiltAreaMode, landAreaNumber, buildRatio]);
 
   const firstFloorArea = groundFloorArea;
   const penthouseArea = groundFloorArea * 0.7;
 
   const mainBuiltArea = useMemo(() => {
-    if (!isValid) return 0;
+    if (!inputsValid) return 0;
     if (isBuiltAreaMode) return builtUpAreaNumber;
     return groundFloorArea + firstFloorArea + penthouseArea;
   }, [
-    isValid,
+    inputsValid,
     isBuiltAreaMode,
     builtUpAreaNumber,
     groundFloorArea,
@@ -292,9 +349,9 @@ export default function VillaConstructionCostCalculatorRiyadh() {
   }, [isBuiltAreaMode, groundFloorArea, penthouseArea]);
 
   const basementArea = useMemo(() => {
-    if (!hasBasement || isBuiltAreaMode) return 0;
+    if (!hasBasement) return 0;
     return groundFloorArea * (basementRatioNumber / 100);
-  }, [hasBasement, isBuiltAreaMode, groundFloorArea, basementRatioNumber]);
+  }, [hasBasement, groundFloorArea, basementRatioNumber]);
 
   const activeRate = useMemo(() => {
     if (serviceType === "bone") return BONE_RATE;
@@ -312,9 +369,9 @@ export default function VillaConstructionCostCalculatorRiyadh() {
   }, [mainBuiltArea, activeRate]);
 
   const basementCost = useMemo(() => {
-    if (!hasBasement || isBuiltAreaMode) return 0;
+    if (!hasBasement) return 0;
     return basementArea * activeRate * 1.5;
-  }, [hasBasement, isBuiltAreaMode, basementArea, activeRate]);
+  }, [hasBasement, basementArea, activeRate]);
 
   const excavationCost = useMemo(() => {
     if (serviceType === "finishing") return 0;
@@ -346,12 +403,10 @@ export default function VillaConstructionCostCalculatorRiyadh() {
   }, [hasPool, serviceType, level]);
 
   const roofSeatingCost = useMemo(() => {
-    if (!hasRoofSeating || serviceType === "bone" || isBuiltAreaMode) return 0;
+    if (!hasRoofSeating) return 0;
     return roofRemainingArea * roofSeatingRate;
   }, [
     hasRoofSeating,
-    serviceType,
-    isBuiltAreaMode,
     roofRemainingArea,
     roofSeatingRate,
   ]);
@@ -376,17 +431,12 @@ export default function VillaConstructionCostCalculatorRiyadh() {
     roofSeatingCost,
   ]);
 
+  const isValid = inputsValid && Number.isSafeInteger(Math.round(totalCost)) && Math.round(totalCost) > 0;
   const averageCostPerM2 = useMemo(() => {
     const totalBuiltForAverage = mainBuiltArea + basementArea;
     if (totalBuiltForAverage <= 0) return 0;
     return totalCost / totalBuiltForAverage;
   }, [totalCost, mainBuiltArea, basementArea]);
-
-  const marketValueRange = useMemo(() => {
-    const low = totalCost * 1.18;
-    const high = totalCost * 1.35;
-    return { low, high };
-  }, [totalCost]);
 
   const serviceLabel = getServiceLabel(serviceType);
   const levelLabel = getLevelLabel(level);
@@ -395,7 +445,7 @@ export default function VillaConstructionCostCalculatorRiyadh() {
     ? "حسب إجمالي مسطحات البناء"
     : "حسب مساحة الأرض";
 
-  const detailedCalculatorLink = "/villa-finishing-price-riyadh";
+  const detailedCalculatorLink = "/villa-finishing-price-riyadh/";
 
   const whatsappText = encodeURIComponent(
     `السلام عليكم، أود طلب عرض سعر لتنفيذ مشروع فيلا بناءً على تقدير حاسبة بنيان الهرم.\n` +
@@ -412,12 +462,12 @@ export default function VillaConstructionCostCalculatorRiyadh() {
             `مسطحات البناء دون البدروم: ${formatNumber(mainBuiltArea)} م²\n`
       }` +
       `${
-        hasBasement && !isBuiltAreaMode
+        hasBasement
           ? `مساحة البدروم: ${formatNumber(basementArea)} م²\n`
           : ""
       }` +
       `${
-        hasRoofSeating && serviceType !== "bone" && !isBuiltAreaMode
+        hasRoofSeating
           ? `مساحة جلسات السطح: ${formatNumber(roofRemainingArea)} م²\n`
           : ""
       }` +
@@ -425,6 +475,7 @@ export default function VillaConstructionCostCalculatorRiyadh() {
       (hasPool ? `${serviceType === "bone" ? "هيكل المسبح الخرساني" : "مسبح قياسي"} ضمن الأعمال.\n` : "") +
       (governmentFeesNumber > 0 ? `رسوم حكومية ضمن التقدير: ${formatSAR(governmentFeesNumber)} ريال\n` : "") +
       `الإجمالي التقديري: ${formatSAR(totalCost)} ريال\n` +
+      `${TAX_NOTE}\n` +
       `رابط الحاسبة: ${canonical}`
   );
 
@@ -473,7 +524,7 @@ export default function VillaConstructionCostCalculatorRiyadh() {
         : mainBuiltArea * 1.7;
 
       rows.push({
-        title: "أعمال الحفر",
+        title: "أعمال الحفر التقديرية",
         quantity: excavationQty,
         unit: "م³",
         unitPrice: 45,
@@ -481,7 +532,7 @@ export default function VillaConstructionCostCalculatorRiyadh() {
       });
     }
 
-    if (hasBasement && !isBuiltAreaMode) {
+    if (hasBasement) {
       rows.push({
         title: "أعمال البدروم",
         quantity: basementArea,
@@ -511,7 +562,7 @@ export default function VillaConstructionCostCalculatorRiyadh() {
       });
     }
 
-    if (hasRoofSeating && serviceType !== "bone" && !isBuiltAreaMode) {
+    if (hasRoofSeating) {
       rows.push({
         title: `تشطيب جلسات السطح (${levelLabel})`,
         quantity: roofRemainingArea,
@@ -608,7 +659,7 @@ export default function VillaConstructionCostCalculatorRiyadh() {
           phone: activatedUser.phone,
           work_type: serviceType,
           area: Number((mainBuiltArea + basementArea).toFixed(2)),
-          finishing_level: level,
+          finishing_level: serviceType === "bone" ? "bone" : level,
           base_total: Math.round(baseTotalForSave),
           extras_total: Math.round(extrasTotalForSave),
           grand_total: Math.round(totalCost),
@@ -647,67 +698,26 @@ export default function VillaConstructionCostCalculatorRiyadh() {
         jsonLd={[webPageSchema, webApplicationSchema, faqSchema]}
       />
 
-      <style>{`
-  @page {
-    size: A4;
-    margin: 6mm;
-  }
+      {showResult && isValid && (
+        <style>{`
+          @page { size: A4; margin: 7mm; }
+          @media print {
+            body > :not(#quote-pdf) { display: none !important; }
+            html, body {
+              margin: 0 !important;
+              padding: 0 !important;
+              background: white !important;
+              print-color-adjust: exact;
+              -webkit-print-color-adjust: exact;
+            }
+            #quote-pdf { display: block !important; width: 100%; }
+            #quote-pdf table th, #quote-pdf table td { padding-block: 4px; }
+            #quote-pdf .print-page-break-avoid { break-inside: avoid; }
+          }
+        `}</style>
+      )}
 
-  @media print {
-    html,
-body {
-  width: 210mm !important;
-  height: auto !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      overflow: hidden !important;
-      background: #fff !important;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-
-    body * {
-      visibility: hidden !important;
-    }
-
-    #quote-pdf,
-    #quote-pdf * {
-      visibility: visible !important;
-    }
-
-    #quote-pdf {
-  display: block !important;
-  position: absolute !important;
-  top: 0 !important;
-  right: 0 !important;
-  left: 0 !important;
-  width: 190mm !important;
-  max-width: 190mm !important;
-  height: auto !important;
-  max-height: 270mm !important;
-  margin: 0 auto !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-  background: #fff !important;
-  color: #111 !important;
-  box-shadow: none !important;
-  border: 0 !important;
-  page-break-after: avoid !important;
-  break-after: avoid !important;
-}
-
-    .no-print {
-      display: none !important;
-    }
-
-    .print-page-break-avoid {
-      page-break-inside: avoid !important;
-      break-inside: avoid !important;
-    }
-  }
-`}</style>
-
-      <section className="relative h-screen flex items-center justify-center overflow-hidden">
+      <section className="relative flex items-center justify-center overflow-hidden pb-12 pt-28 sm:pb-16 sm:pt-32">
         <img
           src="/images/VillaFinishingPriceRiyadh.webp"
           alt="حاسبة تكلفة بناء فيلا في الرياض – بنيان الهرم للمقاولات"
@@ -740,7 +750,7 @@ body {
             </div>
 
             <div className="bg-black/40 border border-white/10 rounded-lg px-4 py-2">
-              ✔ يشمل البدروم والمصعد والمسبح وجلسات السطح
+              إضافات اختيارية للمصعد والمسبح والبدروم
             </div>
 
             <div className="bg-black/40 border border-white/10 rounded-lg px-4 py-2">
@@ -772,62 +782,30 @@ body {
         </div>
       </section>
 
-      <section id="calc" className="container mx-auto px-4 py-14">
+      <section id="calc" className="container mx-auto scroll-mt-16 px-4 py-10">
         <div className="max-w-5xl mx-auto space-y-6">
-          <div className="rounded-2xl border border-gold/20 bg-gold/5 p-4 md:p-5 no-print">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-              <div>
-                <div className="text-sm md:text-base font-bold text-gold">
-                  تريد معرفة تكلفة البنود التفصيلية بدل الحساب المقطوعي؟
-                </div>
-                <div className="mt-1 text-sm text-white/75 leading-7">
-                  هذه الصفحة مخصصة للحساب السريع للمشروع بالكامل. أما إذا كنت تريد
-                  تفصيل البنود والكميات، فانتقل إلى الحاسبة التفصيلية.
-                </div>
-              </div>
-
-              <Link
-                to={detailedCalculatorLink}
-                className="inline-flex items-center justify-center rounded-lg bg-gold px-5 py-3 text-sm font-extrabold text-black hover:opacity-90 transition"
-              >
-                فتح الحاسبة التفصيلية
-              </Link>
-            </div>
-          </div>
-
           <div className="rounded-2xl border border-white/10 bg-white/5 p-5 md:p-7 no-print">
             <div className="text-center">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/30 px-4 py-1 text-xs text-white/70">
-                حاسبة تفاعلية
-              </div>
-
-              <h2 className="mt-3 text-2xl md:text-3xl font-extrabold">
+              <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold">
                 احسب <span className="text-gold">تكلفة المشروع التقريبية</span>
               </h2>
 
               <p className="mt-3 text-white/70 max-w-3xl mx-auto">
-                أدخل بيانات المشروع ثم احصل على عرض سعر تقديري واضح داخل الصفحة
-                وقابل للطباعة، مع توضيح المسطحات والحفر والبدروم والمصعد والمسبح
-                وجلسات السطح.
+                اختر الخدمة والمساحة للحصول على تقدير يمكنك طباعته أو مراجعته معنا عبر واتساب.
               </p>
             </div>
 
             <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-white/10 bg-black/30 p-4 md:col-span-2">
+              <div className="rounded-xl border border-white/10 bg-black/30 p-3 md:col-span-2">
                 <div className="text-sm text-white/70 mb-2">نوع الخدمة</div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      setServiceType("bone");
-                      setAreaCalculationMode("land");
-                      setShowResult(false);
-                      setHasRoofSeating(false);
-                      setSaveMessage("");
-                    }}
-                    className={`rounded-lg px-3 py-3 text-sm border ${
+                    aria-pressed={serviceType === "bone"}
+                    onClick={() => edit({ serviceType: "bone" })}
+                    className={`rounded-lg px-1 py-3 text-sm border sm:px-3 ${
                       serviceType === "bone"
-                        ? "border-white/30 bg-white/10"
+                        ? "border-gold bg-gold/15 text-gold"
                         : "border-white/10 bg-transparent hover:bg-white/5"
                     }`}
                   >
@@ -836,17 +814,11 @@ body {
 
                   <button
                     type="button"
-                    onClick={() => {
-                      setServiceType("finishing");
-                      setAreaCalculationMode("built");
-                      setHasBasement(false);
-                      setHasRoofSeating(false);
-                      setShowResult(false);
-                      setSaveMessage("");
-                    }}
-                    className={`rounded-lg px-3 py-3 text-sm border ${
+                    aria-pressed={serviceType === "finishing"}
+                    onClick={() => edit({ serviceType: "finishing" })}
+                    className={`rounded-lg px-1 py-3 text-sm border sm:px-3 ${
                       serviceType === "finishing"
-                        ? "border-white/30 bg-white/10"
+                        ? "border-gold bg-gold/15 text-gold"
                         : "border-white/10 bg-transparent hover:bg-white/5"
                     }`}
                   >
@@ -855,15 +827,11 @@ body {
 
                   <button
                     type="button"
-                    onClick={() => {
-                      setServiceType("turnkey");
-                      setAreaCalculationMode("land");
-                      setShowResult(false);
-                      setSaveMessage("");
-                    }}
-                    className={`rounded-lg px-3 py-3 text-sm border ${
+                    aria-pressed={serviceType === "turnkey"}
+                    onClick={() => edit({ serviceType: "turnkey" })}
+                    className={`rounded-lg px-1 py-3 text-sm border sm:px-3 ${
                       serviceType === "turnkey"
-                        ? "border-white/30 bg-white/10"
+                        ? "border-gold bg-gold/15 text-gold"
                         : "border-white/10 bg-transparent hover:bg-white/5"
                     }`}
                   >
@@ -878,14 +846,11 @@ body {
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        setLevel("commercial");
-                        setShowResult(false);
-                        setSaveMessage("");
-                      }}
-                      className={`rounded-lg px-3 py-3 text-sm border ${
+                      aria-pressed={level === "commercial"}
+                      onClick={() => edit({ level: "commercial" })}
+                      className={`rounded-lg px-1 py-3 text-sm border sm:px-3 ${
                         level === "commercial"
-                          ? "border-white/30 bg-white/10"
+                          ? "border-gold bg-gold/15 text-gold"
                           : "border-white/10 bg-transparent hover:bg-white/5"
                       }`}
                     >
@@ -894,14 +859,11 @@ body {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        setLevel("standard");
-                        setShowResult(false);
-                        setSaveMessage("");
-                      }}
-                      className={`rounded-lg px-3 py-3 text-sm border ${
+                      aria-pressed={level === "standard"}
+                      onClick={() => edit({ level: "standard" })}
+                      className={`rounded-lg px-1 py-3 text-sm border sm:px-3 ${
                         level === "standard"
-                          ? "border-white/30 bg-white/10"
+                          ? "border-gold bg-gold/15 text-gold"
                           : "border-white/10 bg-transparent hover:bg-white/5"
                       }`}
                     >
@@ -910,14 +872,11 @@ body {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        setLevel("luxury");
-                        setShowResult(false);
-                        setSaveMessage("");
-                      }}
-                      className={`rounded-lg px-3 py-3 text-sm border ${
+                      aria-pressed={level === "luxury"}
+                      onClick={() => edit({ level: "luxury" })}
+                      className={`rounded-lg px-1 py-3 text-sm border sm:px-3 ${
                         level === "luxury"
-                          ? "border-white/30 bg-white/10"
+                          ? "border-gold bg-gold/15 text-gold"
                           : "border-white/10 bg-transparent hover:bg-white/5"
                       }`}
                     >
@@ -935,14 +894,9 @@ body {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        setAreaCalculationMode("built");
-                        setHasBasement(false);
-                        setHasRoofSeating(false);
-                        setShowResult(false);
-                        setSaveMessage("");
-                      }}
-                      className={`rounded-lg px-3 py-3 text-sm border ${
+                      aria-pressed={areaCalculationMode === "built"}
+                      onClick={() => edit({ areaCalculationMode: "built" })}
+                      className={`rounded-lg px-1 py-3 text-sm border sm:px-3 ${
                         isBuiltAreaMode
                           ? "border-gold bg-gold/15 text-gold"
                           : "border-white/10 bg-transparent hover:bg-white/5"
@@ -953,12 +907,9 @@ body {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        setAreaCalculationMode("land");
-                        setShowResult(false);
-                        setSaveMessage("");
-                      }}
-                      className={`rounded-lg px-3 py-3 text-sm border ${
+                      aria-pressed={areaCalculationMode === "land"}
+                      onClick={() => edit({ areaCalculationMode: "land" })}
+                      className={`rounded-lg px-1 py-3 text-sm border sm:px-3 ${
                         !isBuiltAreaMode
                           ? "border-gold bg-gold/15 text-gold"
                           : "border-white/10 bg-transparent hover:bg-white/5"
@@ -969,8 +920,9 @@ body {
                   </div>
 
                   <div className="mt-3 text-xs text-white/65 leading-6">
-                    إذا كانت لديك المخططات أو تعرف إجمالي المسطحات، أدخل رقم
-                    المسطحات مباشرة. مثال: أرضي 100 + أول 100 + ملحق 50 = 250 م².
+                    {isBuiltAreaMode
+                      ? "اجمع مسطحات الأدوار والملحق وفق مخططك. إذا كانت المساحات 100 و100 و50 م²، فاكتب 250."
+                      : "يفترض التقدير دورين متساويين وملحقًا بمساحة 70٪ من الدور الأرضي. اختر إجمالي المسطحات إذا كان مخططك مختلفًا."}
                   </div>
                 </div>
 
@@ -981,17 +933,16 @@ body {
                   </div>
                   <input
                     value={builtUpArea}
-                    onChange={(e) => {
-                      setBuiltUpArea(e.target.value.replace(/[^\d.]/g, ""));
-                      setShowResult(false);
-                      setSaveMessage("");
-                    }}
+                    aria-label="إجمالي مسطحات البناء بالمتر المربع"
+                    aria-invalid={areaError}
+                    maxLength={21}
+                    onChange={e => edit({ builtUpArea: normalizeDigits(e.target.value) })}
                     inputMode="decimal"
                     placeholder="مثال: 250"
                     className="w-full rounded-lg bg-black/40 border border-white/10 px-4 py-3 outline-none focus:border-white/30"
                   />
                   <div className="mt-2 text-xs text-white/55 leading-6">
-                    أدخل إجمالي المسطحات فقط، وليس مساحة الأرض. مثال: إذا كان مجموع المسطحات 250 م²، أدخل 250.
+                    يُطبّق سعر المتر نفسه على كامل المسطحات. لتسعير البدروم أو جلسات السطح على حدة اختر الحساب حسب مساحة الأرض.
                   </div>
                 </div>
               ) : (
@@ -1000,11 +951,10 @@ body {
                 <div className="text-sm text-white/70 mb-2">مساحة الأرض (م²)</div>
                 <input
                   value={landArea}
-                  onChange={(e) => {
-                    setLandArea(e.target.value.replace(/[^\d.]/g, ""));
-                    setShowResult(false);
-                    setSaveMessage("");
-                  }}
+                  aria-label="مساحة الأرض بالمتر المربع"
+                  aria-invalid={areaError}
+                  maxLength={21}
+                  onChange={e => edit({ landArea: normalizeDigits(e.target.value) })}
                   inputMode="decimal"
                   placeholder="مثال: 500"
                   className="w-full rounded-lg bg-black/40 border border-white/10 px-4 py-3 outline-none focus:border-white/30"
@@ -1015,11 +965,7 @@ body {
                 <div className="text-sm text-white/70 mb-2">عدد الشوارع</div>
                 <select
                   value={streetCount}
-                  onChange={(e) => {
-                    setStreetCount(e.target.value);
-                    setShowResult(false);
-                    setSaveMessage("");
-                  }}
+                  onChange={e => edit({ streetCount: e.target.value, buildRatio: suggestedRatio(e.target.value, streetWidth) })}
                   className="w-full rounded-lg bg-black/40 border border-white/10 px-4 py-3 outline-none focus:border-white/30"
                 >
                   <option value="1">شارع واحد</option>
@@ -1034,11 +980,7 @@ body {
                 </div>
                 <select
                   value={streetWidth}
-                  onChange={(e) => {
-                    setStreetWidth(e.target.value as StreetWidthCategory);
-                    setShowResult(false);
-                    setSaveMessage("");
-                  }}
+                  onChange={e => edit({ streetWidth: e.target.value as StreetWidthCategory, buildRatio: suggestedRatio(streetCount, e.target.value as StreetWidthCategory) })}
                   className="w-full rounded-lg bg-black/40 border border-white/10 px-4 py-3 outline-none focus:border-white/30"
                 >
                   <option value="lt15">أقل من 15م</option>
@@ -1052,15 +994,11 @@ body {
                   نسبة البناء التقديرية (%)
                 </div>
                 <input
-                  value={String(buildRatio)}
-                  onChange={(e) => {
-                    const cleaned = e.target.value.replace(/[^\d.]/g, "");
-                    const nextValue = Number(cleaned);
-
-                    setBuildRatio(Number.isFinite(nextValue) ? nextValue : 0);
-                    setShowResult(false);
-                    setSaveMessage("");
-                  }}
+                  value={draft.buildRatio}
+                  aria-label="نسبة البناء التقديرية"
+                  aria-invalid={ratioError}
+                  maxLength={21}
+                  onChange={e => edit({ buildRatio: normalizeDigits(e.target.value) })}
                   inputMode="decimal"
                   placeholder="مثال: 75"
                   className="w-full rounded-lg bg-black/40 border border-white/10 px-4 py-3 outline-none focus:border-white/30 text-white/90"
@@ -1079,11 +1017,10 @@ body {
                 </div>
                 <input
                   value={governmentFees}
-                  onChange={(e) => {
-                    setGovernmentFees(e.target.value.replace(/[^\d.]/g, ""));
-                    setShowResult(false);
-                    setSaveMessage("");
-                  }}
+                  aria-label="الرسوم الحكومية بالريال"
+                  aria-invalid={feesError}
+                  maxLength={21}
+                  onChange={e => edit({ governmentFees: normalizeDigits(e.target.value) })}
                   inputMode="decimal"
                   placeholder="مثال: 12000"
                   className="w-full rounded-lg bg-black/40 border border-white/10 px-4 py-3 outline-none focus:border-white/30"
@@ -1091,7 +1028,7 @@ body {
               </div>
 
               <div className="rounded-xl border border-white/10 bg-black/30 p-4 md:col-span-2">
-                <div className="text-sm text-white/70 mb-3">إضافات المشروع</div>
+                <div className="text-sm text-white/70 mb-3">إضافات المشروع عند الطلب</div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {!isBuiltAreaMode && (
@@ -1100,38 +1037,26 @@ body {
                       <input
                         type="checkbox"
                         checked={hasBasement}
-                        onChange={(e) => {
-                          setHasBasement(e.target.checked);
-                          setShowResult(false);
-                          setSaveMessage("");
-                        }}
+                        onChange={e => edit({ hasBasement: e.target.checked })}
                       />
                     </label>
                   )}
 
                   <label className="flex items-center justify-between rounded-lg border border-white/10 bg-black/20 px-4 py-3">
-                    <span>يوجد مصعد</span>
+                    <span>{serviceType === "bone" ? "بيت المصعد" : "توريد وتركيب المصعد"}</span>
                     <input
                       type="checkbox"
                       checked={hasElevator}
-                      onChange={(e) => {
-                        setHasElevator(e.target.checked);
-                        setShowResult(false);
-                        setSaveMessage("");
-                      }}
+                      onChange={e => edit({ hasElevator: e.target.checked })}
                     />
                   </label>
 
                   <label className="flex items-center justify-between rounded-lg border border-white/10 bg-black/20 px-4 py-3">
-                    <span>يوجد مسبح</span>
+                    <span>{serviceType === "bone" ? "هيكل مسبح خرساني" : "مسبح قياسي"} (2.5 × 4 م)</span>
                     <input
                       type="checkbox"
                       checked={hasPool}
-                      onChange={(e) => {
-                        setHasPool(e.target.checked);
-                        setShowResult(false);
-                        setSaveMessage("");
-                      }}
+                      onChange={e => edit({ hasPool: e.target.checked })}
                     />
                   </label>
 
@@ -1141,35 +1066,30 @@ body {
                       <input
                         type="checkbox"
                         checked={hasRoofSeating}
-                        onChange={(e) => {
-                          setHasRoofSeating(e.target.checked);
-                          setShowResult(false);
-                          setSaveMessage("");
-                        }}
+                        onChange={e => edit({ hasRoofSeating: e.target.checked })}
                       />
                     </label>
                   )}
                 </div>
 
-                {hasBasement && !isBuiltAreaMode && (
+                {hasBasement && (
                   <div className="mt-4">
                     <div className="text-sm text-white/70 mb-2">
                       نسبة البدروم من مساحة الأرضي (%)
                     </div>
                     <input
                       value={basementRatio}
-                      onChange={(e) => {
-                        setBasementRatio(e.target.value.replace(/[^\d.]/g, ""));
-                        setShowResult(false);
-                        setSaveMessage("");
-                      }}
+                      aria-label="نسبة البدروم"
+                      aria-invalid={basementError}
+                      maxLength={21}
+                      onChange={e => edit({ basementRatio: normalizeDigits(e.target.value) })}
                       inputMode="decimal"
                       className="w-full rounded-lg bg-black/40 border border-white/10 px-4 py-3 outline-none focus:border-white/30"
                     />
                   </div>
                 )}
 
-                {hasRoofSeating && serviceType !== "bone" && !isBuiltAreaMode && (
+                {hasRoofSeating && (
                   <div className="mt-4 rounded-xl border border-gold/20 bg-gold/5 p-4 text-sm text-white/80 leading-7">
                     سيتم احتساب جلسات السطح تلقائيًا على المساحة المتبقية من
                     السطح بعد خصم مساحة الملحق العلوي:
@@ -1186,17 +1106,32 @@ body {
               </div>
             </div>
 
+            <div aria-live="polite" className="mt-4 space-y-1 text-sm text-amber-200">
+              {areaError && (isBuiltAreaMode ? builtUpArea : landArea) && (
+                <p>أدخل مساحة أكبر من الصفر، مع منزلتين عشريتين على الأكثر.</p>
+              )}
+              {ratioError && <p>أدخل نسبة بناء أكبر من صفر وحتى 100٪.</p>}
+              {basementError && <p>أدخل نسبة بدروم أكبر من صفر وحتى 100٪ أو ألغِ اختيار البدروم.</p>}
+              {feesError && <p>أدخل رسومًا صحيحة بالريال أو اترك الحقل فارغًا.</p>}
+              {inputsValid && !isValid && <p>تحقق من المساحات والنسب المدخلة قبل متابعة التسعير.</p>}
+            </div>
             <div className="mt-5 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
               <Button
                 className="w-full md:w-auto bg-gold text-black font-bold"
-                onClick={() => setShowResult(true)}
+                onClick={() => setDraft({ ...draft, showResult: true })}
                 disabled={!isValid}
               >
                 احسب التكلفة التقديرية
               </Button>
 
-              <div className="text-xs text-white/60">
-                النتائج تقريبية وتعتمد على المدخلات المعتمدة داخل الحاسبة.
+              <button type="button" className="min-h-11 px-2 text-sm text-white/85 underline underline-offset-4"
+                onClick={() => { setDraft(defaults); setSaveMessage(""); }}>
+                تصفير الحاسبة
+              </button>
+              <div className="text-xs leading-6 text-white/75">
+                {serviceType === "finishing"
+                  ? "تقدير التشطيب لا يشمل العظم والحفر."
+                  : "الحفر بند تقديري مستقل، وتُراجع كميته وفق المخططات والمناسيب."}
               </div>
             </div>
           </div>
@@ -1204,6 +1139,7 @@ body {
           {showResult && isValid && (
             <>
               <div
+                id="estimate"
                 ref={revealEstimate}
                 className="scroll-mt-20 rounded-2xl border border-white/10 bg-gradient-to-b from-white/10 to-white/5 p-6 no-print"
               >
@@ -1218,6 +1154,7 @@ body {
                         ريال
                       </span>
                     </div>
+                    <p className="mt-2 text-sm leading-6 text-white/85">{TAX_NOTE}</p>
                   </div>
 
                   <div className="max-w-md">
@@ -1284,19 +1221,31 @@ body {
                         : "مساحة البناء الكلية"}
                     </div>
                     <div className="mt-1 font-bold text-gold">
-                      {formatNumber(mainBuiltArea)} م²
+                      {formatNumber(mainBuiltArea + basementArea)} م²
                     </div>
                   </div>
 
                   <div className="rounded-xl border border-white/10 bg-black/30 p-4 md:col-span-2">
-                    <div className="text-white/60">متوسط تكلفة المتر</div>
+                    <div className="text-white/60">متوسط تكلفة المتر مع الإضافات المختارة</div>
                     <div className="mt-1 font-bold">
                       {formatSAR(averageCostPerM2)} ريال / م²
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10 bg-black/25">
+                <dl className="mt-6 divide-y divide-white/10 rounded-2xl border border-white/10 bg-black/25 px-4 md:hidden">
+                  {quoteRows.map(row => (
+                    <div key={row.title} className="py-4">
+                      <dt className="font-bold leading-7">{row.title}</dt>
+                      <dd className="mt-1 text-sm leading-6 text-white/75">
+                        {typeof row.quantity === "number" ? formatNumber(row.quantity) : row.quantity} {row.unit}
+                        {" × "}{formatSAR(row.unitPrice)} ريال
+                      </dd>
+                      <dd className="mt-1 font-bold text-gold">{formatSAR(row.total)} ريال</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-6 hidden overflow-x-auto rounded-2xl border border-white/10 bg-black/25 md:block">
                   <table className="w-full min-w-[760px] text-sm">
                     <thead>
                       <tr className="bg-white/5">
@@ -1357,7 +1306,7 @@ body {
                           {hasBasement && (
                             <div>البدروم: {formatNumber(basementArea)} م²</div>
                           )}
-                          {hasRoofSeating && serviceType !== "bone" && (
+                          {hasRoofSeating && (
                             <div>
                               جلسات السطح: {formatNumber(roofRemainingArea)} م²
                             </div>
@@ -1378,10 +1327,9 @@ body {
                     <div className="mt-3 text-sm text-white/70">
                       متوسط تكلفة المتر: {formatSAR(averageCostPerM2)} ريال / م²
                     </div>
-                    <div className="text-sm text-white/70">
-                      القيمة السوقية المتوقعة: {formatSAR(marketValueRange.low)} –
-                      {` ${formatSAR(marketValueRange.high)} ريال`}
-                    </div>
+                    <p className="mt-3 text-sm leading-7 text-white/80">
+                      التقدير للأعمال المحددة أعلاه. يُعتمد السعر بعد مراجعة المخططات والموقع والكميات.
+                    </p>
                   </div>
                 </div>
 
@@ -1407,7 +1355,15 @@ body {
                       </Button>
                     ) : (
                       <Link
-                        to="/create-account"
+                        to="/create-account/"
+                        state={{
+                          source: "construction",
+                          work_type: serviceType,
+                          area: Number((mainBuiltArea + basementArea).toFixed(2)),
+                          finishing_level: serviceType === "bone" ? "bone" : level,
+                          estimated_cost: Math.round(totalCost),
+                          returnTo: "/villa-construction-cost-calculator-riyadh/" + query + "#estimate",
+                        }}
                         className="inline-flex items-center justify-center rounded-lg bg-gold px-5 py-3 text-sm font-extrabold text-black hover:opacity-90 transition"
                       >
                         إنشاء حساب لحفظ التقدير
@@ -1437,8 +1393,9 @@ body {
                 </div>
               </div>
 
-              <div id="quote-pdf" className="hidden">
-                <div className="w-full bg-white text-[#111] p-3 text-[10px] leading-4">
+              {createPortal(
+              <div id="quote-pdf" dir="rtl" className="hidden">
+                <div className="w-full bg-white text-[#111] p-2 text-[10px] leading-4">
                   <div className="flex items-start justify-between gap-4 print-page-break-avoid">
                     <div className="text-right flex-1">
                       <h1 className="text-[22px] font-extrabold leading-tight">
@@ -1615,13 +1572,13 @@ body {
                           {hasBasement && (
                             <div>البدروم: {formatNumber(basementArea)} م²</div>
                           )}
-                          {hasRoofSeating && serviceType !== "bone" && (
+                          {hasRoofSeating && (
                             <div>
                               جلسات السطح: {formatNumber(roofRemainingArea)} م²
                             </div>
                           )}
                           <div className="mt-1.5 font-bold text-[#d4a017]">
-                            مساحة البناء الكلية: {formatNumber(mainBuiltArea)} م²
+                            مساحة البناء الكلية: {formatNumber(mainBuiltArea + basementArea)} م²
                           </div>
                         </>
                       )}
@@ -1630,7 +1587,7 @@ body {
                     <div className="border border-[#ddd] rounded-lg p-2.5">
                       <div className="font-bold text-[12px] mb-1.5">الإجمالي</div>
                       <div className="flex items-center justify-between gap-2">
-                        <span>الإجمالي النهائي</span>
+                        <span>الإجمالي التقديري</span>
                         <span className="font-extrabold text-[16px] text-[#d4a017]">
                           {formatSAR(totalCost)} ريال
                         </span>
@@ -1638,62 +1595,52 @@ body {
                       <div className="mt-2 text-[10px] text-[#555]">
                         متوسط تكلفة المتر: {formatSAR(averageCostPerM2)} ريال / م²
                       </div>
-                      <div className="text-[10px] text-[#555]">
-                        القيمة السوقية المتوقعة: {formatSAR(marketValueRange.low)} –{" "}
-                        {formatSAR(marketValueRange.high)} ريال
-                      </div>
                     </div>
                   </div>
 
                   <div className="mt-3 border border-[#e6d28a] rounded-lg p-3 text-[10px] text-[#444] print-page-break-avoid">
                     <div className="font-bold text-[12px] mb-1.5">ملاحظات</div>
-                    <div>• الأسعار تقديرية وتعتمد على المدخلات المختارة داخل الحاسبة.</div>
+                    <div>• {TAX_NOTE}</div>
+                    {serviceType !== "finishing" && (
+                      <div>• كمية الحفر تقديرية وتُراجع وفق الأبعاد والمناسيب الفعلية.</div>
+                    )}
                     <div>
                       • السعر النهائي يعتمد على المخططات التنفيذية والمعاينة ونطاق
                       العمل.
                     </div>
                     {!isBuiltAreaMode && (
-                      <>
-                        <div>
-                          • تم اعتماد نسبة البناء التقديرية بناءً على عدد الشوارع
-                          وعرض الشارع الرئيسي بافتراض أن الأرض مربعة.
-                        </div>
-                        <div>
-                          • تم اعتماد نسبة البدروم الافتراضية 60% من مساحة الدور
-                          الأرضي مع إمكانية التعديل.
-                        </div>
-                      </>
+                      <div>• يفترض النموذج دورين متساويين وملحقًا بنسبة 70٪ من الأرضي، ونسبة بناء {formatNumber(buildRatio)}٪.</div>
                     )}
-                    {isBuiltAreaMode && (
-                      <div>
-                        • تم احتساب التكلفة بناءً على إجمالي مسطحات البناء المدخلة
-                        من العميل، وليس على مساحة الأرض.
-                      </div>
-                    )}
-                    <div>
-                      • تم اعتماد مسبح قياسي بمقاس 2.5 × 4 م لأغراض الحساب التقديري.
-                    </div>
-                    {hasRoofSeating && serviceType !== "bone" && (
-                      <div>
-                        • تشطيب جلسات السطح محسوب على المساحة المتبقية من السطح
-                        بعد خصم مساحة الملحق العلوي، ويشمل مظلة حديد ديكورية
-                        وبحرة وحجر أو تكسية/تفنيش جدران بمنظر جيد وبلاط خارجي
-                        بمستوى جيد.
-                      </div>
-                    )}
-                    <div>
-                      • مدة التنفيذ التقريبية:
-                      {serviceType === "bone"
-                        ? " 4 إلى 6 أشهر."
-                        : serviceType === "finishing"
-                        ? " 3 إلى 5 أشهر."
-                        : " 8 إلى 12 شهرًا."}
-                    </div>
+                    {hasBasement && <div>• البدروم {formatNumber(basementRatioNumber)}٪ من مساحة الأرضي.</div>}
+                    {hasPool && <div>• المسبح التقديري بمقاس 2.5 × 4 م.</div>}
+                    {hasRoofSeating && <div>• جلسات السطح محسوبة على المساحة المتبقية بعد الملحق.</div>}
                   </div>
                 </div>
-              </div>
+              </div>,
+              document.body,
+              )}
             </>
           )}
+
+          <div className="rounded-2xl border border-gold/20 bg-gold/5 p-4 md:p-5 no-print">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+              <div>
+                <div className="text-sm md:text-base font-bold text-gold">
+                  هل ترغب في تسعير بنود محددة؟
+                </div>
+                <div className="mt-1 text-sm text-white/75 leading-7">
+                  اختر الأعمال المطلوبة وكمياتها مثل الدهانات والبلاط لحساب تقدير منفصل لها.
+                </div>
+              </div>
+
+              <Link
+                to={detailedCalculatorLink}
+                className="inline-flex items-center justify-center rounded-lg bg-gold px-5 py-3 text-sm font-extrabold text-black hover:opacity-90 transition"
+              >
+                فتح الحاسبة التفصيلية
+              </Link>
+            </div>
+          </div>
 
           <section className="max-w-5xl mx-auto text-right no-print space-y-10">
             <div>
@@ -1911,13 +1858,11 @@ body {
                 <li>✔️ النتيجة التقديرية ليست عرض سعر نهائي.</li>
                 <li>✔️ تعتمد الدقة النهائية على المخططات والموقع ونطاق العمل.</li>
                 <li>
-                  ✔️ تم اعتماد نسبة البناء التقديرية حسب عدد الشوارع وعرض الشارع
-                  الرئيسي بافتراض أن الأرض مربعة.
+                  ✔️ تعتمد نسبة البناء المقترحة على عدد الشوارع وعرض الشارع بافتراض أن الأرض مربعة. راجع النسبة في رخصتك.
                 </li>
                 <li>✔️ يمكن تعديل نسبة البدروم حسب مشروعك.</li>
                 <li>
-                  ✔️ تم اعتماد الصفحة كحاسبة تفاعلية مخصصة لتقدير تكلفة البناء في
-                  الرياض.
+                  ✔️ يُحتسب الحفر في العظم وتسليم المفتاح بمعامل تقريبي مرتبط بالمسطحات. الكمية الفعلية تتطلب مراجعة أبعاد الحفر ومنسوب التأسيس.
                 </li>
               </ul>
             </div>

@@ -1,46 +1,48 @@
 import { Link } from "react-router-dom";
 import SeoHead from "@/components/SeoHead";
+import { bathroomGuide, bathroomLevels, bathroomService } from "@/data/bathroomPrices";
+import { BONE_RATE, TAX_NOTE } from "@/lib/estimateRates";
 
 const priceCards = [
 {
   title: "تكلفة ترميم حمام كامل",
-  price: "من 6,000 إلى 11,000 ريال",
-  desc: "يشمل التكسير، السباكة، العزل، البلاط، الأدوات الصحية حسب المواصفات.",
-  href: "/engineering-insights/cost/bathroom-renovation-cost-riyadh",
+  price: `من ${bathroomLevels[0].low.toLocaleString("en-US")} إلى ${bathroomLevels[1].high.toLocaleString("en-US")} ريال`,
+  desc: "لحمام واحد بتشطيب اقتصادي أو متوسط. قد تزيد التكلفة عند تغيير مواقع السباكة أو اختيار مواصفات أعلى.",
+  href: bathroomGuide,
   image: "/images/bathroom.webp",
 },
 {
   title: "سعر متر العظم مع المواد",
   price: "حسب المساحة والمخططات",
-  desc: "تكلفة الهيكل الإنشائي مع المواد والتنفيذ، وتختلف حسب التصميم والتربة.",
+  desc: `تقدّر حاسبة الفلل العظم بمبلغ ${BONE_RATE} ريال للمتر المسطح قبل الحفر. يتحدد عرض المواد والتنفيذ حسب المخططات والتربة.`,
   href: "/engineering-insights/cost/gray-structure-cost-riyadh",
   image: "/projects/concrete/concrete-11.webp",
 },
 {
   title: "تكلفة بناء ملحق",
   price: "من 10,800 إلى 16,000 ريال",
-  desc: "ملحق قياسي بمساحة تقريبية 15–20 م",
+  desc: "للأعمال الأساسية في ملحق صغير بمساحة من 15 إلى 20 م². تختلف التكلفة حسب السقف والتمديدات والتشطيب.",
   href: "/engineering-insights/cost/annex-construction-cost-riyadh",
   image: "/projects/concrete/concrete-12.webp",
 },
 {
   title: "سعر متر الجبس بورد",
-  price: "من 90 إلى 110 ريال / م²",
-  desc: "أسقف مستوية أو ديكورية حسب السماكة، التصميم، والإنارة المخفية.",
+  price: "من 45 إلى 70 ريال / م²",
+  desc: "للسقف المستوي البسيط. يتراوح سعر المتر مع الإنارة المخفية بين 80 و130 ريالًا حسب التصميم.",
   href: "/engineering-insights/cost/gypsum-board-price-riyadh",
   image: "/projects/finishing/finishing-16.webp",
 },
 {
   title: "سعر متر الدهان",
   price: "من 18 إلى 45 ريال / م²",
-  desc: "حسب نوع المعجون، عدد الأوجه، جودة الدهان، وحالة الجدران.",
+  desc: "للمواد والتنفيذ حسب نوع المعجون وعدد الأوجه وجودة الدهان وحالة الجدران.",
   href: "/engineering-insights/cost/painting-price-per-square-meter-riyadh",
   image: "/images/hero-mobile.webp",
 },
 {
   title: "سعر متر البورسلان والسيراميك",
   price: "من 70 إلى 180 ريال / م²",
-  desc: "يشمل التركيب وقد يختلف حسب المقاس، القص، الوزرات، ونوع المادة.",
+  desc: "للمواد والتركيب حسب المقاس والقص والوزرات ونوع البلاط وحالة الأرضية.",
   href: "/engineering-insights/cost/porcelain-installation-price-riyadh",
   image: "/projects/finishing/finishing-08.webp",
 },
@@ -109,30 +111,36 @@ export default function BuildingAndFinishingPricesRiyadh() {
             </p>
 
             <p className="mt-3 text-sm text-slate-400">
-آخر تحديث للأسعار: يونيو 2026
-</p>
+              آخر تحديث للأسعار: يونيو 2026
+            </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mx-auto mt-8 grid max-w-md grid-cols-2 gap-3 md:flex md:max-w-none md:flex-wrap md:justify-center">
               <Link
-                to="/villa-construction-cost-calculator-riyadh"
-                className="rounded-xl bg-yellow-400 px-6 py-3 text-sm font-extrabold text-black transition hover:bg-yellow-300"
+                to="/villa-construction-cost-calculator-riyadh/"
+                className="inline-flex items-center justify-center rounded-xl bg-yellow-400 px-2 py-3 text-sm font-extrabold text-black transition hover:bg-yellow-300 sm:px-6"
               >
-                حاسبة تكلفة البناء
+                حاسبة بناء الفيلا
               </Link>
 
               <Link
-                to="/villa-finishing-price-riyadh"
-                className="rounded-xl border border-white/25 px-6 py-3 text-sm font-extrabold text-white transition hover:bg-white hover:text-black"
+                to="/villa-finishing-price-riyadh/"
+                className="inline-flex items-center justify-center rounded-xl border border-white/25 px-2 py-3 text-sm font-extrabold text-white transition hover:bg-white hover:text-black sm:px-6"
               >
-                حاسبة تكلفة التشطيب
+                حاسبة بنود التشطيب
               </Link>
 
-              <a
-                href="/#contact"
-                className="rounded-xl border border-white/25 px-6 py-3 text-sm font-extrabold text-white transition hover:bg-white hover:text-black"
+              <Link
+                to={`${bathroomService}#bathroom-estimate`}
+                className="inline-flex items-center justify-center rounded-xl border border-white/25 px-2 py-3 text-sm font-extrabold text-white transition hover:bg-white hover:text-black sm:px-6"
               >
-                طلب معاينة
-              </a>
+                حاسبة ترميم الحمامات
+              </Link>
+              <Link
+                to="/offers/#project-quote"
+                className="inline-flex items-center justify-center rounded-xl border border-white/25 px-2 py-3 text-sm font-extrabold text-white transition hover:bg-white hover:text-black sm:px-6"
+              >
+                اطلب عرض سعر
+              </Link>
             </div>
           </div>
         </section>
@@ -143,8 +151,7 @@ export default function BuildingAndFinishingPricesRiyadh() {
               متوسط أسعار البنود الأكثر طلباً
             </h2>
             <p className="mx-auto mt-3 max-w-3xl leading-8 text-slate-600">
-              هذه الأسعار ليست عرض سعر نهائي، لكنها تساعدك على تكوين تصور
-              مبدئي قبل طلب المعاينة أو إعداد عرض تفصيلي.
+              التقديرات أدناه للمقارنة الأولية. {TAX_NOTE}
             </p>
           </div>
 
@@ -214,23 +221,29 @@ export default function BuildingAndFinishingPricesRiyadh() {
                 تريد سعراً أدق لمشروعك؟
               </h2>
               <p className="mt-4 leading-8 text-slate-200">
-                استخدم الحاسبة للحصول على تقدير مبدئي، أو اطلب معاينة من فريق
-                بنيان الهرم للمقاولات ليتم تجهيز عرض سعر حسب الواقع والمخططات.
+                اختر العظم أو تشطيب فيلا قائمة لحساب التكلفة حسب مسطحات البناء. لطلب معاينة،
+                أرسل المخططات أو صور الموقع مع اسم الحي والأعمال المطلوبة.
               </p>
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
-                  to="/villa-finishing-price-riyadh"
+                  to="/villa-construction-cost-calculator-riyadh/?service=bone"
                   className="rounded-xl bg-yellow-400 px-5 py-3 text-sm font-extrabold text-black"
                 >
-                  احسب التكلفة
+                  احسب العظم
                 </Link>
-                <a
-                  href="/#contact"
-                  className="rounded-xl border border-white/25 px-5 py-3 text-sm font-extrabold text-white"
+                <Link
+                  to="/villa-construction-cost-calculator-riyadh/?service=finishing"
+                  className="rounded-xl border border-white/25 px-5 py-3 text-sm font-extrabold text-white hover:bg-white hover:text-black"
                 >
-                  تواصل معنا
-                </a>
+                  احسب التشطيب
+                </Link>
+                <Link
+                  to="/#contact"
+                  className="rounded-xl border border-white/25 px-5 py-3 text-sm font-extrabold text-white hover:bg-white hover:text-black"
+                >
+                  اطلب معاينة
+                </Link>
               </div>
             </div>
           </div>

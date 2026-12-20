@@ -145,7 +145,7 @@ export default function ComparisonsOptions() {
 
             <div className="mt-8 flex flex-wrap gap-4">
               <Link
-                to="/villa-finishing-cost-calculator-riyadh"
+                to="/villa-finishing-price-riyadh/"
                 className="rounded-xl bg-[#f7b500] px-6 py-3 font-bold"
               >
                 احسب تكلفة التشطيب
@@ -221,7 +221,7 @@ export default function ComparisonsOptions() {
             </p>
 
             <div className="mt-8 grid gap-4 md:grid-cols-3">
-              <Link to="/villa-finishing-cost-calculator-riyadh">
+              <Link to="/villa-finishing-price-riyadh/">
                 حاسبة تكلفة التشطيب
               </Link>
 

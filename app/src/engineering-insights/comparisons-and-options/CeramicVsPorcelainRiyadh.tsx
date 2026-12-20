@@ -90,7 +90,7 @@ export default function CeramicVsPorcelainRiyadh() {
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                to="/villa-finishing-cost-calculator-riyadh"
+                to="/villa-finishing-price-riyadh/"
                 className="inline-flex items-center justify-center rounded-2xl bg-[#f7b500] px-6 py-3 text-sm font-extrabold text-black transition hover:-translate-y-0.5 hover:shadow-lg"
               >
                 احسب تكلفة التشطيب
@@ -139,7 +139,7 @@ export default function CeramicVsPorcelainRiyadh() {
               <p className="mt-3 text-sm leading-7 text-zinc-700">
                 بعد تحديد الخيار الأقرب لمشروعك، استخدم{" "}
                 <Link
-                  to="/villa-finishing-cost-calculator-riyadh"
+                  to="/villa-finishing-price-riyadh/"
                   className="font-bold text-[#8a6500] underline underline-offset-4"
                 >
                   حاسبة تكلفة التشطيب
@@ -176,7 +176,7 @@ export default function CeramicVsPorcelainRiyadh() {
                   اليومي، سهلة الصيانة، ومتوازنة مع ميزانية المشروع.
                 </p>
                 <Link
-                  to="/villa-finishing-cost-calculator-riyadh"
+                  to="/villa-finishing-price-riyadh/"
                   className="mt-5 inline-flex items-center justify-center rounded-2xl bg-[#f7b500] px-5 py-3 text-sm font-extrabold text-black"
                 >
                   افتح الحاسبة
@@ -413,7 +413,7 @@ export default function CeramicVsPorcelainRiyadh() {
                   فقط. وهذا بالضبط ما يجعل ربط قرار المادة بميزانية المشروع
                   الكلية مهمًا عبر{" "}
                   <Link
-                    to="/villa-finishing-cost-calculator-riyadh"
+                    to="/villa-finishing-price-riyadh/"
                     className="font-bold text-[#8a6500] underline underline-offset-4"
                   >
                     حاسبة تكلفة التشطيب
@@ -532,7 +532,7 @@ export default function CeramicVsPorcelainRiyadh() {
                     <p className="mt-3 text-sm leading-7 text-zinc-700">
                       لا تنظر إلى سعر المتر وحده. ابدأ بتقدير شامل عبر{" "}
                       <Link
-                        to="/villa-finishing-cost-calculator-riyadh"
+                        to="/villa-finishing-price-riyadh/"
                         className="font-bold text-[#8a6500] underline underline-offset-4"
                       >
                         الحاسبة
@@ -562,7 +562,7 @@ export default function CeramicVsPorcelainRiyadh() {
                   في بداية مرحلة التشطيب وتريد ربط هذا القرار بتكلفة مشروعك،
                   ابدأ من{" "}
                   <Link
-                    to="/villa-finishing-cost-calculator-riyadh"
+                    to="/villa-finishing-price-riyadh/"
                     className="font-bold text-[#8a6500] underline underline-offset-4"
                   >
                     حاسبة تكلفة التشطيب في الرياض
@@ -680,7 +680,7 @@ export default function CeramicVsPorcelainRiyadh() {
                 ابدأ بتحديد الفراغات المهمة ومستوى المشروع، ثم كوّن تصورًا
                 أوليًا عبر{" "}
                 <Link
-                  to="/villa-finishing-cost-calculator-riyadh"
+                  to="/villa-finishing-price-riyadh/"
                   className="font-bold text-[#8a6500] underline underline-offset-4"
                 >
                   الحاسبة
@@ -709,7 +709,7 @@ export default function CeramicVsPorcelainRiyadh() {
 
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link
-                  to="/villa-finishing-cost-calculator-riyadh"
+                  to="/villa-finishing-price-riyadh/"
                   className="inline-flex items-center justify-center rounded-2xl bg-[#f7b500] px-6 py-3 text-sm font-extrabold text-black transition hover:-translate-y-0.5 hover:shadow-lg"
                 >
                   احسب تكلفة التشطيب الآن

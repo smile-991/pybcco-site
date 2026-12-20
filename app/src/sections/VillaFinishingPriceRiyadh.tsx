@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import BoqCalculator from "@/components/BoqCalculator";
+import BoqCalculator, { type SavedBoqItem } from "@/components/BoqCalculator";
 import SeoHead from "@/components/SeoHead";
-import { Link } from "react-router-dom";
-import { trackQuoteClick } from "@/lib/projectQuote";
-
-type WorkType = "finishing" | "bone";
-type Level = "commercial" | "standard" | "luxury";
+import { Link, useLocation } from "react-router-dom";
+import { phone, trackQuoteClick } from "@/lib/projectQuote";
+import { BONE_RATE, FINISHING_RATES, TAX_NOTE } from "@/lib/estimateRates";
 
 type ActivatedUser = {
   phone: string;
@@ -15,19 +13,34 @@ type ActivatedUser = {
   clientId: string | null;
 };
 
-type SavedEstimateItem = {
-  title: string;
-  quantity: number;
-  unit: string;
-  total: number;
-};
-
 const ACTIVATED_USER_STORAGE_KEY = "pybcco_activated_user";
+const DECOR_CATEGORY = "تكسيات بديل خشب و رخام و شيبورد";
 
-const PRICES_PER_M2: Record<WorkType, Record<Level, number>> = {
-  finishing: { commercial: 450, standard: 550, luxury: 800 },
-  bone: { commercial: 520, standard: 550, luxury: 600 },
+const catalog = {
+  wood: { title: "بديل الخشب", code: /^(N00[2-9]|N01[0-8]|F[1-8])$/ },
+  marble: { title: "بديل الرخام", code: /^[A-OQ-UZ]$/ },
+  shipboard: { title: "بديل الشيبورد", code: /^SB(0[1-9]|1\d|2[0-4])$/ },
 };
+
+function readProduct(search: string) {
+  const params = new URLSearchParams(search);
+  const category = params.get("category");
+  if (category !== "wood" && category !== "shipboard" && category !== "marble") return null;
+  let code = (params.get("model") || "").toUpperCase();
+  if (category === "shipboard" && /^\d{1,2}$/.test(code)) {
+    code = `SB${code.padStart(2, "0")}`;
+  }
+  const product = catalog[category];
+  const model = product.code.test(code) ? code : "";
+  return {
+    label: [product.title, model].filter(Boolean).join(" "),
+    itemPrefix: product.title.replace("بديل ال", "بديل "),
+    href: `/decor/${category}/${model ? "#" + model : ""}`,
+    search: `?category=${category}${model ? "&model=" + model : ""}`,
+  };
+}
+
+const finishingAnswer = `تقدير التشطيب الكامل لكل متر مربع من مسطحات البناء هو ${FINISHING_RATES.commercial} ريال للتجاري و${FINISHING_RATES.standard} ريال للقياسي و${FINISHING_RATES.luxury} ريال للفاخر. تُحسب البنود المنفردة وفق كمياتها وأسعارها الخاصة. ${TAX_NOTE}`;
 
 function formatSAR(value: number) {
   return new Intl.NumberFormat("ar-SA", { maximumFractionDigits: 0 }).format(
@@ -37,7 +50,7 @@ function formatSAR(value: number) {
 
 function formatQuantity(value: number) {
   return new Intl.NumberFormat("ar-SA", {
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 12,
   }).format(value);
 }
 
@@ -73,9 +86,13 @@ function trackEvent(eventName: string, params?: Record<string, unknown>) {
 export default function VillaFinishingPriceRiyadh() {
   const title = "حاسبة تكلفة التشطيب التفصيلية بالرياض 2026 | بنيان الهرم";
   const description =
-    "احسب تكلفة التشطيب التفصيلية في الرياض 2026 عبر حاسبة تفاعلية تعتمد على البنود والكميات والإضافات، مع حفظ التقدير وطباعة PDF وطلب عرض سعر مباشر.";
+    "احسب تكلفة التشطيب في الرياض حسب البنود والكميات، واحفظ التقدير في حسابك أو اطلب عرض سعر للتنفيذ عبر واتساب.";
   const canonical = "https://pybcco.com/villa-finishing-price-riyadh";
-  const lumpsumCalculatorUrl = "/villa-construction-cost-calculator-riyadh";
+  const lumpsumCalculatorUrl = "/villa-construction-cost-calculator-riyadh/?service=finishing&level=standard";
+  const location = useLocation();
+  const product = readProduct(location.search);
+  const storageKey = "pybcco:boq:v1" + (product?.search ?? "");
+  const returnTo = `/villa-finishing-price-riyadh/${product?.search ?? ""}#boq`;
 
   const faqSchema = {
     "@context": "https://schema.org",
@@ -86,7 +103,7 @@ export default function VillaFinishingPriceRiyadh() {
         name: "كم سعر تشطيب المتر في الرياض؟",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "سعر تشطيب المتر في الرياض يبدأ من 450 ريال للمستوى التجاري ويصل إلى 800 ريال للمستوى الفاخر حسب نوع المواد ونطاق العمل.",
+          text: finishingAnswer,
         },
       },
       {
@@ -155,18 +172,12 @@ export default function VillaFinishingPriceRiyadh() {
     },
   };
 
-  const [workType] = useState<WorkType>("finishing");
-  const [level] = useState<Level>("standard");
-  const [area] = useState<string>("");
-
-  const [extrasTotal, setExtrasTotal] = useState<number>(0);
-  const [boqResetKey, setBoqResetKey] = useState(0);
-
+  const level = "standard";
   const [activatedUser, setActivatedUser] = useState<ActivatedUser | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
 
-  const [boqItems, setBoqItems] = useState<SavedEstimateItem[]>([]);
+  const [boqItems, setBoqItems] = useState<SavedBoqItem[]>([]);
 
   useEffect(() => {
     try {
@@ -189,16 +200,7 @@ export default function VillaFinishingPriceRiyadh() {
     }
   }, []);
 
-  const areaNumber = useMemo(() => {
-    const n = Number(area);
-    if (!Number.isFinite(n)) return 0;
-    return n;
-  }, [area]);
-
-  const baseTotal = 0;
-
-  const grandTotal = useMemo(() => extrasTotal, [extrasTotal]);
-
+  const grandTotal = boqItems.reduce((sum, item) => sum + item.total, 0);
 
   const itemsForSaving = useMemo(() => {
     return boqItems
@@ -211,20 +213,23 @@ export default function VillaFinishingPriceRiyadh() {
       .filter((item) => item.title && item.total > 0);
   }, [boqItems]);
 
+  const productLabel = product?.label;
   const waLink = useMemo(() => {
     if (grandTotal <= 0 || itemsForSaving.length === 0) return null;
 
     const text = [
       "السلام عليكم، أود طلب عرض سعر لتنفيذ أعمال التشطيب التالية.",
+      ...(productLabel ? [`المرجع من المتجر: ${productLabel}`] : []),
       ...itemsForSaving.map((item, index) =>
         `${index + 1}. ${item.title} — ${formatQuantity(item.quantity)} ${item.unit} (${formatSAR(item.total)} ريال)`
       ),
       `الإجمالي التقديري من الحاسبة: ${formatSAR(grandTotal)} ريال`,
+      TAX_NOTE,
       canonical,
     ].join("\n");
 
-    return `https://wa.me/966550604837?text=${encodeURIComponent(text)}`;
-  }, [itemsForSaving, grandTotal, canonical]);
+    return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  }, [itemsForSaving, grandTotal, canonical, productLabel]);
 
   const handleSaveEstimate = async () => {
     setSaveMessage("");
@@ -249,13 +254,13 @@ export default function VillaFinishingPriceRiyadh() {
         },
         body: JSON.stringify({
           phone: activatedUser.phone,
-          area: areaNumber > 0 ? areaNumber : null,
-          finishing_level: level,
+          area: null,
+          finishing_level: "boq",
           estimated_cost: grandTotal,
           grand_total: grandTotal,
-          work_type: workType,
-          extras_total: extrasTotal,
-          base_total: baseTotal,
+          work_type: "finishing",
+          extras_total: grandTotal,
+          base_total: 0,
           items_json: itemsForSaving,
         }),
       });
@@ -307,10 +312,9 @@ export default function VillaFinishingPriceRiyadh() {
           </h1>
 
           <p className="mt-6 text-lg text-gray-300 max-w-3xl mx-auto leading-relaxed">
-            استخدم الحاسبة التفصيلية لإضافة البنود والكميات وحساب تكلفة التشطيب بشكل
-            أوضح، وإذا كنت تبحث عن{" "}
-            <span className="text-gold font-bold">حساب مقطوعي سريع</span> للمشروع
-            بالكامل فستجده في الصفحة المخصصة لذلك.
+            حدّد بنود التشطيب والكميات للحصول على تقدير تفصيلي، أو استخدم{" "}
+            <Link className="text-gold font-bold underline" to={lumpsumCalculatorUrl}>حاسبة التشطيب بالمتر</Link>{" "}
+            لتقدير مشروع كامل.
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
@@ -321,7 +325,7 @@ export default function VillaFinishingPriceRiyadh() {
                   source: "villa_finishing_price_hero",
                 });
                 trackQuoteClick("finishing", "phone");
-                window.location.href = "tel:+966550604837";
+                window.location.href = `tel:+${phone}`;
               }}
             >
               اتصال مباشر
@@ -346,11 +350,10 @@ export default function VillaFinishingPriceRiyadh() {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
               <div>
                 <div className="text-sm md:text-base font-bold text-gold">
-                  تريد حسابًا مقطوعيًا سريعًا للمشروع بالكامل؟ انتقل الى حاسبة المقطوعية بالمتر
+                  هل تريد تقدير تكلفة التشطيب الكامل؟
                 </div>
                 <div className="mt-1 text-sm text-white/75 leading-7">
-                  هذه الصفحة مخصصة للحساب التفصيلي حسب البنود والكميات. أما إذا كنت
-                  تريد تقديرًا سريعًا لمشروع كامل، فانتقل إلى حاسبة المقطوعية.
+                  أدخل إجمالي مسطحات البناء واختر مستوى التشطيب في حاسبة المتر.
                 </div>
               </div>
 
@@ -364,44 +367,40 @@ export default function VillaFinishingPriceRiyadh() {
           </div>
 
           <div
-            className="rounded-2xl border border-white/10 bg-white/5 p-5 md:p-7"
+            className="scroll-mt-24 rounded-2xl border border-white/10 bg-white/5 p-3 sm:p-5 md:p-7"
             id="boq"
           >
-            <div className="flex flex-col items-start justify-between gap-3 md:flex-row">
-              <div>
-                <h2 className="text-xl font-extrabold">بنود التشطيب والكميات</h2>
-                <p className="mt-2 text-sm text-white/75 leading-6">
-                  أدخل كمية كل بند تحتاجه. سيظهر التقدير تلقائيًا مع خيار طلب عرض سعر للتنفيذ.
+            <h2 className="text-xl font-extrabold">بنود التشطيب والكميات</h2>
+            {product && (
+              <div className="mt-3 rounded-xl border border-gold/30 bg-gold/10 p-3 text-sm leading-6">
+                <Link to={product.href} className="font-bold text-gold underline">
+                  العودة إلى {product.label}
+                </Link>
+                <p className="mt-1">
+                  البنود المميزة تقديرات عامة. أضف الكمية حسب الوحدة وسنرفق الموديل بطلبك لتأكيد سعره.
                 </p>
               </div>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setExtrasTotal(0);
-                  setBoqItems([]);
-                  setBoqResetKey((k) => k + 1);
-                  setSaveMessage("");
-                }}
-                className="bg-white/10 border border-white/15 text-white hover:bg-white/15"
-              >
-                تصفير الكميات
-              </Button>
-            </div>
-
+            )}
+            <p className="mt-2 text-sm text-white/75 leading-6">
+              تتحدث التكلفة عند إدخال الكميات. تبقى بنودك المختارة في التقدير عند تغيير القسم.
+            </p>
             <BoqCalculator
-              key={boqResetKey}
+              key={storageKey}
+              storageKey={storageKey}
+              initialCategory={product ? DECOR_CATEGORY : "الكل"}
+              preferredItem={product?.itemPrefix}
               level={level}
-              onTotalChange={setExtrasTotal}
               onItemsChange={setBoqItems}
             />
 
             {waLink && (
-              <div className="sticky bottom-3 z-30 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/40 bg-neutral-950 p-3 shadow-xl md:p-5">
+              <div className="sticky bottom-3 z-30 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-gold/40 bg-neutral-950 p-3 shadow-xl md:p-5">
                 <div className="text-xs text-white/80" aria-live="polite">
                   الإجمالي التقديري
                   <div className="mt-1 text-lg font-extrabold text-gold">
                     {formatSAR(grandTotal)} ريال
                   </div>
+                  <p className="mt-1 leading-5">{TAX_NOTE}</p>
                 </div>
                 <a
                   href={waLink}
@@ -447,11 +446,12 @@ export default function VillaFinishingPriceRiyadh() {
                     disabled={saving}
                     className="inline-flex items-center justify-center rounded-lg border border-gold/40 bg-gold/10 px-5 py-3 text-sm font-extrabold text-gold hover:bg-gold/15 transition disabled:opacity-60"
                   >
-                    {saving ? "جاري حفظ التقدير..." : "حفظ التقدير داخل حسابي"}
+                    {saving ? "جارٍ حفظ التقدير..." : "حفظ التقدير داخل حسابي"}
                   </button>
                 ) : (
                   <Link
-                    to="/create-account"
+                    to="/create-account/"
+                    state={{ source: "finishing", finishing_level: "boq", estimated_cost: grandTotal, returnTo }}
                     className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/10 px-5 py-3 text-sm font-bold text-white hover:bg-white/15 transition"
                   >
                     إنشاء حساب لحفظ التقدير
@@ -480,9 +480,7 @@ export default function VillaFinishingPriceRiyadh() {
         </h2>
 
         <p className="mt-4 text-white/80 leading-relaxed">
-          الحاسبة الموجودة في هذه الصفحة مخصصة لمن يريد معرفة تكلفة البنود
-          التفصيلية والكميات بشكل أوضح. أما إذا كنت تبحث عن تقدير سريع لمشروع كامل
-          بالمقطوعية، فيمكنك الانتقال إلى حاسبة المقطوعية المخصصة لذلك.
+          استخدم البنود إذا كنت تريد تنفيذ أعمال محددة. لتقدير تشطيب فيلا كاملة، احسب إجمالي مسطحات البناء بالمتر المربع دون مساحة الأرض. الأمثلة التالية للتشطيب وحده، وتستثني أعمال العظم المقدّرة بمبلغ {BONE_RATE} ريال للمتر المربع. {TAX_NOTE}
         </p>
 
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -491,9 +489,9 @@ export default function VillaFinishingPriceRiyadh() {
             { a: 300, label: "فيلا 300م²" },
             { a: 400, label: "فيلا 400م²" },
           ].map((x, i) => {
-            const commercial = x.a * PRICES_PER_M2.finishing.commercial;
-            const standard = x.a * PRICES_PER_M2.finishing.standard;
-            const luxury = x.a * PRICES_PER_M2.finishing.luxury;
+            const commercial = x.a * FINISHING_RATES.commercial;
+            const standard = x.a * FINISHING_RATES.standard;
+            const luxury = x.a * FINISHING_RATES.luxury;
 
             return (
               <div
@@ -615,10 +613,7 @@ export default function VillaFinishingPriceRiyadh() {
             <h3 className="font-bold text-white mb-2">
               كم سعر تشطيب المتر في الرياض؟
             </h3>
-            <p>
-              يبدأ سعر تشطيب المتر في الرياض من 450 ريال للمستوى التجاري ويصل إلى
-              800 ريال للمستوى الفاخر حسب نوع المواد ونطاق العمل.
-            </p>
+            <p>{finishingAnswer}</p>
           </div>
 
           <div>

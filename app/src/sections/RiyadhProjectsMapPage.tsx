@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import SeoHead from "@/components/SeoHead";
 import { Button } from "@/components/ui/button";
+import { bathroomService, tuwaiqProjectId } from "@/data/bathroomPrices";
+import { quoteUrl, trackQuoteClick, type Service } from "@/lib/projectQuote";
 import {
   getVideoBySlug,
   getYoutubeEmbedUrl,
@@ -17,6 +19,7 @@ import {
   Home,
   ImageIcon,
   MapPin,
+  MessageCircle,
   PlayCircle,
   RotateCcw,
   Search,
@@ -24,7 +27,7 @@ import {
   X,
 } from "lucide-react";
 
-type JsonLd = Record<string, any>;
+type JsonLd = Record<string, unknown>;
 
 type AnalyticsWindow = Window & {
   dataLayer?: Array<Record<string, unknown>>;
@@ -68,6 +71,8 @@ type ProjectStatus = "الكل" | "مكتمل" | "جاري التنفيذ";
 
 type MapProject = {
   id: string;
+  service: Service;
+  estimateHref?: string;
   title: string;
   district: string;
   type: Exclude<ProjectType, "الكل">;
@@ -118,6 +123,7 @@ function requireVideo(slug: string): VideoItem {
 }
 
 const followProjectVideo = requireVideo("follow-project-result");
+const structureCalculator = "/villa-construction-cost-calculator-riyadh/?service=bone#calc";
 
 const DISTRICTS: DistrictPin[] = [
   {
@@ -128,6 +134,8 @@ const DISTRICTS: DistrictPin[] = [
     projects: [
       {
         id: "residential-villas-structure-al-qirawan-riyadh",
+        service: "construction",
+        estimateHref: structureCalculator,
         title: "مشروع بناء عظم فلل سكنية في حي القيروان – الرياض",
         district: "القيروان",
         type: "عظم",
@@ -157,6 +165,8 @@ const DISTRICTS: DistrictPin[] = [
     projects: [
       {
         id: "residential-villas-structure-al-arid-riyadh",
+        service: "construction",
+        estimateHref: structureCalculator,
         title: "مشروع بناء عظم فلل سكنية في حي العارض – الرياض",
         district: "العارض",
         type: "عظم",
@@ -196,6 +206,7 @@ const DISTRICTS: DistrictPin[] = [
     projects: [
       {
         id: "airport-admin-offices-renovation-riyadh",
+        service: "commercial",
         title: "مشروع تنفيذ مكاتب إدارية وترميم حمامات في المطار – الرياض",
         district: "المطار",
         type: "ترميم",
@@ -235,6 +246,7 @@ const DISTRICTS: DistrictPin[] = [
     projects: [
       {
         id: "villa-renovation-design-al-malqa-riyadh",
+        service: "renovation",
         title: "ترميم وتصميم وتشطيب فيلا سكنية في حي الملقا – الرياض",
         district: "الملقا",
         type: "ترميم",
@@ -264,6 +276,7 @@ const DISTRICTS: DistrictPin[] = [
     projects: [
       {
         id: "commercial-offices-fitout-kafd-tower-303-riyadh",
+        service: "commercial",
         title:
           "مشروع تشطيب مكاتب تجارية في برج 303 – مدينة الملك عبدالله المالية بالرياض",
         district: "مدينة الملك عبدالله المالية",
@@ -308,6 +321,8 @@ const DISTRICTS: DistrictPin[] = [
     projects: [
       {
         id: "apartment-finishing-rooftop-annex-al-yasmin-riyadh",
+        service: "finishing",
+        estimateHref: "/villa-finishing-price-riyadh/#boq",
         title: "مشروع تشطيب شقة وإضافة ملحق علوي في حي الياسمين – الرياض",
         district: "الياسمين",
         type: "تشطيب",
@@ -344,6 +359,7 @@ const DISTRICTS: DistrictPin[] = [
     projects: [
       {
         id: "daraah-perfumes-showroom-fitout-al-rawdah-riyadh",
+        service: "commercial",
         title: "مشروع تشطيب معرض درعه للعطور في حي الروضة – الرياض",
         district: "الروضة",
         type: "تشطيب",
@@ -375,6 +391,7 @@ const DISTRICTS: DistrictPin[] = [
     projects: [
       {
         id: "villa-renovation-al-hamra-riyadh",
+        service: "renovation",
         title: "مشروع ترميم فيلا داخلي وخارجي في حي الحمراء – الرياض",
         district: "الحمراء",
         type: "ترميم",
@@ -428,6 +445,7 @@ const DISTRICTS: DistrictPin[] = [
     projects: [
       {
         id: "restaurant-outdoor-seating-al-murabba-riyadh",
+        service: "commercial",
         title: "مشروع تشطيب جلسات خارجية لمطعم سمك في حي المربع – الرياض",
         district: "المربع",
         type: "تشطيب",
@@ -476,6 +494,7 @@ const DISTRICTS: DistrictPin[] = [
     projects: [
       {
         id: "residential-building-facade-renovation-al-malaz-riyadh",
+        service: "renovation",
         title: "مشروع ترميم وإعادة تأهيل واجهة عمارة سكنية في حي الملز – الرياض",
         district: "الملز",
         type: "واجهات",
@@ -514,14 +533,16 @@ const DISTRICTS: DistrictPin[] = [
     left: "36%",
     projects: [
       {
-        id: "bathroom-renovation-tuwaiq-riyadh",
+        id: tuwaiqProjectId,
+        service: "bathroom",
+        estimateHref: `${bathroomService}?project=${tuwaiqProjectId}#bathroom-estimate`,
         title: "مشروع ترميم حمامات في حي طويق – الرياض",
         district: "طويق",
         type: "ترميم",
         status: "مكتمل",
         area: "حمامات",
         duration: "ترميم وتجديد حمامات",
-        image: "/projects/toaiq/toaiq-bathroom-renovation-01.webp",
+        image: "/projects/toaiq/toaiq-bathroom-renovation-06.webp",
         images: [
           "/projects/toaiq/toaiq-bathroom-renovation-01.webp",
           "/projects/toaiq/toaiq-bathroom-renovation-02.webp",
@@ -549,6 +570,7 @@ const DISTRICTS: DistrictPin[] = [
     projects: [
       {
         id: "restaurant-fitout-al-farouq-riyadh",
+        service: "commercial",
         title: "مشروع تشطيب مطعم في حي الفاروق – الرياض",
         district: "الفاروق",
         type: "تشطيب",
@@ -581,6 +603,7 @@ const DISTRICTS: DistrictPin[] = [
     projects: [
       {
         id: "office-fitout-al-sulay-riyadh",
+        service: "commercial",
         title: "مشروع تشطيب مكاتب إدارية تسليم مفتاح في السلي – الرياض",
         district: "السلي",
         type: "تشطيب",
@@ -610,6 +633,8 @@ const DISTRICTS: DistrictPin[] = [
     projects: [
       {
         id: "national-guard-villas-khashm-alaan",
+        service: "finishing",
+        estimateHref: "/villa-construction-cost-calculator-riyadh/?service=finishing&level=standard#calc",
         title: "مشروع تشطيب 136 فيلا في خشم العان – الرياض",
         district: "خشم العان",
         type: "تشطيب",
@@ -648,6 +673,49 @@ const STATUS_FILTERS: ProjectStatus[] = ["الكل", "مكتمل", "جاري ا�
 
 function normalizeSearchValue(value: string) {
   return value.trim().toLowerCase();
+}
+
+function ProjectActions({ project, source }: {
+  project: MapProject;
+  source: "project_card" | "project_modal";
+}) {
+  const info = { source, project_id: project.id, district: project.district };
+  const details = `أرغب في تنفيذ مشابه لهذا المشروع من خريطة أعمالكم في الرياض: ${project.title}. ما المعلومات اللازمة للتسعير؟`;
+  const size = source === "project_card" ? "sm" : "default";
+  return (
+    <>
+      <Button
+        asChild
+        size={size}
+        variant="outline"
+        className="min-h-10 border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white max-[360px]:px-2 max-[360px]:text-xs"
+      >
+        <Link
+          to={project.estimateHref ?? `/offers/?service=${project.service}#project-quote`}
+          onClick={() => trackMapEvent(
+            project.estimateHref ? "click_similar_cost_calculator" : "click_project_quote_form",
+            info,
+          )}
+        >
+          {project.estimateHref ? "احسب تكلفة مشابهة" : "حدّد تفاصيل مشروعك"}
+        </Link>
+      </Button>
+      <Button asChild size={size} className="min-h-10 bg-[#D4AF37] font-bold text-black hover:bg-[#e5c158]">
+        <a
+          href={quoteUrl(project.service, "", details)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => {
+            trackMapEvent("click_project_contact", info);
+            trackQuoteClick(project.service, "whatsapp");
+          }}
+        >
+          <MessageCircle aria-hidden="true" />
+          اطلب عرض سعر عبر واتساب
+        </a>
+      </Button>
+    </>
+  );
 }
 
 function buildPageSchema(): JsonLd[] {
@@ -830,29 +898,10 @@ export default function RiyadhProjectsMapPage() {
 
   useEffect(() => {
     trackMapEvent("view_projects_map_page", {
-      visible_projects: totalProjects,
-      visible_districts: totalDistricts,
+      visible_projects: DISTRICTS.reduce((sum, district) => sum + district.projects.length, 0),
+      visible_districts: DISTRICTS.filter(district => district.projects.length > 0).length,
     });
   }, []);
-
-  useEffect(() => {
-    function handleEscapeKey(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        if (selectedProject) {
-          closeProjectDetails("escape_key");
-          return;
-        }
-
-        closeDistrictPanel("escape_key");
-      }
-    }
-
-    window.addEventListener("keydown", handleEscapeKey);
-
-    return () => {
-      window.removeEventListener("keydown", handleEscapeKey);
-    };
-  }, [selectedDistrict, selectedProject]);
 
   const resultsLabel = searchQuery.trim()
     ? `تم العثور على ${totalProjects} مشروع مطابق للبحث`
@@ -872,7 +921,7 @@ export default function RiyadhProjectsMapPage() {
     });
   }
 
-  function closeDistrictPanel(source: string) {
+  const closeDistrictPanel = useCallback((source: string) => {
     if (selectedDistrict) {
       trackMapEvent("close_district_panel", {
         district: selectedDistrict.name,
@@ -881,7 +930,7 @@ export default function RiyadhProjectsMapPage() {
     }
 
     setSelectedDistrict(null);
-  }
+  }, [selectedDistrict]);
 
   function openProjectDetails(project: MapProject, source: string) {
     setSelectedProject(project);
@@ -895,7 +944,7 @@ export default function RiyadhProjectsMapPage() {
     });
   }
 
-  function closeProjectDetails(source: string) {
+  const closeProjectDetails = useCallback((source: string) => {
     if (selectedProject) {
       trackMapEvent("close_project_modal", {
         source,
@@ -906,7 +955,26 @@ export default function RiyadhProjectsMapPage() {
     }
 
     setSelectedProject(null);
-  }
+  }, [selectedProject]);
+
+  useEffect(() => {
+    function handleEscapeKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        if (selectedProject) {
+          closeProjectDetails("escape_key");
+          return;
+        }
+
+        closeDistrictPanel("escape_key");
+      }
+    }
+
+    window.addEventListener("keydown", handleEscapeKey);
+
+    return () => {
+      window.removeEventListener("keydown", handleEscapeKey);
+    };
+  }, [selectedProject, closeProjectDetails, closeDistrictPanel]);
 
   function openMobileFilters() {
     setIsFilterOpen(true);
@@ -1511,7 +1579,7 @@ export default function RiyadhProjectsMapPage() {
                       حي {selectedVisibleDistrict.name}
                     </h2>
 
-                    <p className="mt-1 text-sm leading-7 text-white/60">
+                    <p className="mt-1 hidden text-sm leading-7 text-white/60 md:block">
                       المشاريع الظاهرة حسب الفلتر الحالي داخل هذا الحي.
                     </p>
 
@@ -1553,7 +1621,7 @@ export default function RiyadhProjectsMapPage() {
                             <img
                               src={project.image}
                               alt={project.title}
-                              className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                              className={`h-full w-full object-cover transition duration-700 group-hover:scale-110 ${project.service === "bathroom" ? "object-[50%_80%]" : ""}`}
                               loading="lazy"
                             />
 
@@ -1583,7 +1651,7 @@ export default function RiyadhProjectsMapPage() {
                               {project.description}
                             </p>
 
-                            <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-white/62">
+                            <div className="mt-3 hidden flex-wrap items-center gap-3 text-[11px] text-white/70 sm:flex">
                               {project.area && (
                                 <span className="inline-flex items-center gap-1">
                                   <Home className="h-3.5 w-3.5 text-[#D4AF37]" />
@@ -1610,31 +1678,13 @@ export default function RiyadhProjectsMapPage() {
                                 type="button"
                                 size="sm"
                                 onClick={() => openProjectDetails(project, "project_card")}
-                                className="bg-[#D4AF37] text-black hover:bg-[#e5c158]"
+                                className="min-h-10 bg-white/10 text-white hover:bg-white/20 max-[360px]:px-2 max-[360px]:text-xs"
                               >
                                 عرض المشروع
-                                <ArrowLeft className="mr-2 h-4 w-4" />
+                                <ArrowLeft className="mr-2 hidden h-4 w-4 sm:block" />
                               </Button>
 
-                              <Button
-                                asChild
-                                size="sm"
-                                variant="outline"
-                                className="border-white/15 bg-white/5 text-white hover:bg-white/10"
-                              >
-                                <Link
-                                  to="/villa-finishing-price-riyadh"
-                                  onClick={() =>
-                                    trackMapEvent("click_similar_cost_calculator", {
-                                      source: "project_card",
-                                      project_id: project.id,
-                                      district: project.district,
-                                    })
-                                  }
-                                >
-                                  احسب تكلفة مشابهة
-                                </Link>
-                              </Button>
+                              <ProjectActions project={project} source="project_card" />
                             </div>
                           </div>
                         </div>
@@ -1838,42 +1888,7 @@ export default function RiyadhProjectsMapPage() {
                     )}
 
                     <div className="mt-6 flex flex-wrap gap-2">
-                      <Button
-                        asChild
-                        className="bg-[#D4AF37] text-black hover:bg-[#e5c158]"
-                      >
-                        <Link
-                          to="/villa-finishing-price-riyadh"
-                          onClick={() =>
-                            trackMapEvent("click_similar_cost_calculator", {
-                              source: "project_modal",
-                              project_id: selectedProject.id,
-                              district: selectedProject.district,
-                            })
-                          }
-                        >
-                          احسب تكلفة مشابهة
-                        </Link>
-                      </Button>
-
-                      <Button
-                        asChild
-                        variant="outline"
-                        className="border-white/15 bg-white/5 text-white hover:bg-white/10"
-                      >
-                        <Link
-                          to="/#contact"
-                          onClick={() =>
-                            trackMapEvent("click_project_contact", {
-                              source: "project_modal",
-                              project_id: selectedProject.id,
-                              district: selectedProject.district,
-                            })
-                          }
-                        >
-                          تواصل لتنفيذ مشروع مشابه
-                        </Link>
-                      </Button>
+                      <ProjectActions project={selectedProject} source="project_modal" />
                     </div>
                   </aside>
                 </div>
@@ -1881,38 +1896,40 @@ export default function RiyadhProjectsMapPage() {
             </div>
           )}
 
-          <div className="fixed bottom-6 left-5 z-40 hidden flex-col gap-3 md:flex lg:left-6">
-            <Button
-              asChild
-              className="h-11 min-w-[176px] rounded-full bg-[#D4AF37] px-6 text-sm font-extrabold text-black shadow-2xl shadow-[#D4AF37]/20 hover:bg-[#e5c158]"
-            >
-              <Link
-                to="/villa-finishing-price-riyadh"
-                onClick={() =>
-                  trackMapEvent("click_cost_calculator_cta", {
-                    source: "sticky_cta",
-                  })
-                }
+          {!selectedVisibleDistrict && (
+            <div className="fixed bottom-6 left-5 z-40 hidden flex-col gap-3 md:flex lg:left-6">
+              <Button
+                asChild
+                className="h-11 min-w-[176px] rounded-full bg-[#D4AF37] px-6 text-sm font-extrabold text-black shadow-2xl shadow-[#D4AF37]/20 hover:bg-[#e5c158]"
               >
-                احسب تكلفة مشروعك
-              </Link>
-            </Button>
+                <Link
+                  to="/villa-finishing-price-riyadh/#boq"
+                  onClick={() =>
+                    trackMapEvent("click_cost_calculator_cta", {
+                      source: "sticky_cta",
+                    })
+                  }
+                >
+                  احسب تكلفة التشطيب
+                </Link>
+              </Button>
 
-            <Button
-              asChild
-              variant="outline"
-              className="h-11 min-w-[176px] rounded-full border-white/15 bg-black/75 px-6 text-sm font-bold text-white shadow-xl shadow-black/30 backdrop-blur-xl hover:bg-white/10"
-            >
-              <Link
-                to="/#contact"
-                onClick={() =>
-                  trackMapEvent("click_free_visit_cta", { source: "sticky_cta" })
-                }
+              <Button
+                asChild
+                variant="outline"
+                className="h-11 min-w-[176px] rounded-full border-white/15 bg-black/75 px-6 text-sm font-bold text-white shadow-xl shadow-black/30 backdrop-blur-xl hover:bg-white/10"
               >
-                طلب زيارة مجانية
-              </Link>
-            </Button>
-          </div>
+                <Link
+                  to="/#contact"
+                  onClick={() =>
+                    trackMapEvent("click_free_visit_cta", { source: "sticky_cta" })
+                  }
+                >
+                  طلب زيارة مجانية
+                </Link>
+              </Button>
+            </div>
+          )}
         </section>
 
         <section className="border-t border-white/10 bg-black px-4 py-14">

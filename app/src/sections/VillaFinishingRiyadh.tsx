@@ -1,3 +1,4 @@
+import { FINISHING_RATES, TAX_NOTE } from "@/lib/estimateRates";
 import { quoteUrl, trackQuoteClick } from "@/lib/projectQuote";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ export default function VillaFinishingRiyadh() {
   const faqs = [
     {
       q: "كم سعر تشطيب الفلل في الرياض؟",
-      a: "تبدأ أسعار تشطيب الفلل في الرياض من 450 ريال للمتر للمستوى التجاري، وتختلف حسب المساحة ونوع المواد ومستوى التشطيب المطلوب.",
+      a: `لتشطيب فيلا قائمة على العظم، تقدّر حاسبتنا تكلفة المتر المسطح بنحو ${FINISHING_RATES.commercial} ريال للمستوى التجاري و${FINISHING_RATES.standard} ريال للقياسي و${FINISHING_RATES.luxury} ريال للفاخر. يختلف السعر الفعلي حسب المواد والأعمال المتبقية. ${TAX_NOTE}`,
     },
     {
       q: "هل تقدمون تشطيب تسليم مفتاح؟",
@@ -36,7 +37,7 @@ export default function VillaFinishingRiyadh() {
     <div className="min-h-screen bg-black text-white">
       <SeoHead
         title="تشطيب فلل بالرياض | شركة بنيان الهرم للمقاولات"
-        description="شركة تشطيب فلل بالرياض تسليم مفتاح، عمالة على الكفالة، إشراف هندسي كامل، أسعار تبدأ من 450 ريال للمتر. تواصل الآن مع بنيان الهرم."
+        description="تشطيب فلل بالرياض من العظم حتى تسليم المفتاح بإشراف هندسي من بنيان الهرم. قارن تكلفة المتر حسب مستوى التشطيب واطلب عرض سعر حسب المساحة والمواصفات."
         canonical="https://pybcco.com/villa-finishing-riyadh"
         ogImage="https://pybcco.com/images/VillaFinishingRiyadh.webp"
         jsonLd={[
@@ -142,7 +143,10 @@ export default function VillaFinishingRiyadh() {
             <div className="bg-white/5 p-6 rounded-xl border border-gold/20 backdrop-blur-sm">
               <h3 className="text-xl font-bold text-gold mb-3">أسعار مرنة</h3>
               <p className="text-white/80">
-                خيارات متعددة تناسب ميزانية العميل مع مرونة في اختيار المواد.
+                قارن تكلفة التشطيب التجاري والقياسي والفاخر حسب مسطحات فيلتك في{" "}
+                <Link to="/villa-construction-cost-calculator-riyadh/?service=finishing" className="font-bold text-gold underline underline-offset-4">
+                  حاسبة تكلفة الفيلا
+                </Link>.
               </p>
             </div>
           </div>

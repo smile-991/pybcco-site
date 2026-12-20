@@ -1,3 +1,4 @@
+import { BONE_RATE, FINISHING_RATES, TURNKEY_RATES, TAX_NOTE } from "@/lib/estimateRates";
 import { phone, trackQuoteClick } from "@/lib/projectQuote";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -35,7 +36,7 @@ import {
 
 type JsonLd = Record<string, unknown>;
 type ScenarioKey = "built" | "land";
-type FinishLevel = "commercial" | "standard" | "luxury";
+type FinishLevel = keyof typeof FINISHING_RATES;
 
 type Scenario = {
   key: ScenarioKey;
@@ -67,18 +68,6 @@ const YOUTUBE_VIDEO_ID = "re44BUTtHUk";
 const YOUTUBE_EMBED_URL = `https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}`;
 const YOUTUBE_THUMBNAIL_URL = `https://img.youtube.com/vi/${YOUTUBE_VIDEO_ID}/maxresdefault.jpg`;
 
-// الأسعار نفسها المعتمدة داخل حاسبة الموقع، لضمان عدم تعارض المقال مع الأداة.
-const BONE_RATE = 550;
-const FINISHING_RATES: Record<FinishLevel, number> = {
-  commercial: 700,
-  standard: 900,
-  luxury: 1300,
-};
-const TURNKEY_RATES: Record<FinishLevel, number> = {
-  commercial: 1250,
-  standard: 1450,
-  luxury: 1850,
-};
 const EXCAVATION_RATE = 45;
 const EXCAVATION_FACTOR = 1.7;
 
@@ -140,8 +129,8 @@ const SCENARIOS: Record<ScenarioKey, Scenario> = {
     "هذا السيناريو مناسب عندما يكون مجموع مساحات الأدوار المبنية كلها 300 م²، وليس مساحة الأرض.",
     [
       "إجمالي المسطحات: 300 م²",
-      "العظم: 300 × 550 ريال + حفر تقديري",
-      "التسليم القياسي: 300 × 1,450 ريال + حفر تقديري",
+      `العظم: 300 × ${formatSAR(BONE_RATE)} ريال + حفر تقديري`,
+      `التسليم القياسي: 300 × ${formatSAR(TURNKEY_RATES.standard)} ريال + حفر تقديري`,
     ]
   ),
   land: calculateScenario(
@@ -158,6 +147,9 @@ const SCENARIOS: Record<ScenarioKey, Scenario> = {
     ]
   ),
 };
+
+const turnkeyAnswer = `إذا بلغ مجموع المسطحات 300 م²، فتقدير تسليم المفتاح القياسي مع الحفر ${formatSAR(SCENARIOS.built.turnkey.standard)} ريال. أما في مثال الأرض بمساحة 300 م²، فتبلغ المسطحات 607.5 م² بتكلفة تقارب ${formatSAR(SCENARIOS.land.turnkey.standard)} ريال قبل الإضافات.`;
+const shellAnswer = `تقدّر الحاسبة تكلفة العظم بنحو ${formatSAR(BONE_RATE)} ريال للمتر المسطح. لمساحة مبنية قدرها 300 م²، يبلغ الإجمالي مع الحفر التقديري ${formatSAR(SCENARIOS.built.bone)} ريال قبل الإضافات.`;
 
 const WHATSAPP_TEXT = encodeURIComponent(
   "السلام عليكم، اطلعت على دليل تكلفة فيلا 300 متر وأرغب في عرض سعر لتنفيذ فيلا بالرياض وفق مخططي."
@@ -244,7 +236,7 @@ function buildFaqJsonLd(): JsonLd {
         name: "كم تكلفة بناء فيلا 300 متر بالرياض؟",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "إذا كان المقصود 300 متر إجمالي مسطحات، فالتقدير القياسي لتسليم المفتاح في نموذج حاسبة PYBCCO يقارب 458 ألف ريال قبل الإضافات. أما إذا كان المقصود أرضًا مساحتها 300 متر، فقد تصبح المسطحات التقريبية 607.5 متر ويقارب التسليم القياسي 927 ألف ريال وفق افتراضات النموذج.",
+          text: turnkeyAnswer,
         },
       },
       {
@@ -260,7 +252,7 @@ function buildFaqJsonLd(): JsonLd {
         name: "كم تكلفة عظم فيلا بمسطحات 300 متر؟",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "وفق سعر العظم المعتمد في حاسبة الموقع وهو 550 ريالًا للمتر، ومع إضافة حفر تقديري، تبلغ النتيجة التقريبية نحو 188 ألف ريال لمساحة مبنية إجمالية قدرها 300 متر.",
+          text: shellAnswer,
         },
       },
       {
@@ -420,7 +412,7 @@ export default function Villa300mConstructionCostRiyadh() {
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-400/10 px-4 py-2 text-sm font-bold text-amber-200 backdrop-blur">
                     <CalendarDays className="h-4 w-4" />
-                    التقديرات المنشورة في يوليو 2026
+                    مثال تقديري قبل التعاقد
                   </span>
                   <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white/80 backdrop-blur">
                     <BadgeCheck className="h-4 w-4 text-amber-300" />
@@ -483,7 +475,7 @@ export default function Villa300mConstructionCostRiyadh() {
                 </div>
 
                 <p className="mt-5 text-sm leading-7 text-white/65">
-                  تقديرات مبدئية قبل البدروم والمصعد والمسبح والرسوم والإضافات الخاصة بالمشروع.
+                  تشمل التقديرات الحفر، وتستثني البدروم والمصعد والمسبح والرسوم والإضافات الخاصة بالمشروع. {TAX_NOTE}
                 </p>
               </div>
             </div>
@@ -627,7 +619,10 @@ export default function Villa300mConstructionCostRiyadh() {
                 <div className="flex gap-3">
                   <Info className="mt-1 h-5 w-5 shrink-0 text-amber-700" />
                   <p className="text-sm leading-7 text-amber-950/75">
-                    الأرقام مبنية على أسعار الحاسبة الحالية: العظم 550 ريال/م²، والتشطيب من 700 إلى 1,300 ريال/م²، وتسليم المفتاح من 1,250 إلى 1,850 ريال/م². النتيجة ليست عرض سعر نهائيًا.
+                    يعتمد التقدير لكل متر مسطح على {formatSAR(BONE_RATE)} ريال للعظم،
+                    ومن {formatSAR(FINISHING_RATES.commercial)} إلى {formatSAR(FINISHING_RATES.luxury)} ريال للتشطيب،
+                    ومن {formatSAR(TURNKEY_RATES.commercial)} إلى {formatSAR(TURNKEY_RATES.luxury)} ريال لتسليم المفتاح.
+                    تضاف تكلفة الحفر إلى إجمالي العظم وتسليم المفتاح فقط. {TAX_NOTE}
                   </p>
                 </div>
                 <Button asChild className="h-12 shrink-0 rounded-xl bg-slate-950 font-bold text-white hover:bg-slate-800">
@@ -684,7 +679,7 @@ export default function Villa300mConstructionCostRiyadh() {
                     <div className="hidden text-2xl text-amber-300 md:block">×</div>
                     <div>
                       <p className="text-sm text-white/55">سعر التسليم القياسي</p>
-                      <p className="mt-1 text-2xl font-black">1,450 ريال/م²</p>
+                      <p className="mt-1 text-2xl font-black">{formatSAR(TURNKEY_RATES.standard)} ريال/م²</p>
                     </div>
                     <div className="hidden text-2xl text-amber-300 md:block">+</div>
                     <div>
@@ -902,7 +897,7 @@ export default function Villa300mConstructionCostRiyadh() {
                   <AccordionItem value="q1">
                     <AccordionTrigger>كم تكلفة بناء فيلا 300 متر بالرياض؟</AccordionTrigger>
                     <AccordionContent className="leading-8 text-slate-600">
-                      إذا كان المقصود 300 م² إجمالي مسطحات، فالتسليم القياسي في النموذج يقارب {formatSAR(SCENARIOS.built.turnkey.standard)} ريال. أما أرض 300 م² وفق افتراض 75% ودورين وملحق، فيقارب {formatSAR(SCENARIOS.land.turnkey.standard)} ريال قبل الإضافات.
+                      {turnkeyAnswer}
                     </AccordionContent>
                   </AccordionItem>
                   <AccordionItem value="q2">
@@ -914,7 +909,7 @@ export default function Villa300mConstructionCostRiyadh() {
                   <AccordionItem value="q3">
                     <AccordionTrigger>كم تكلفة العظم لمساحة مبنية 300 متر؟</AccordionTrigger>
                     <AccordionContent className="leading-8 text-slate-600">
-                      وفق سعر 550 ريالًا للمتر مع حفر تقديري، تبلغ النتيجة قرابة {formatSAR(SCENARIOS.built.bone)} ريال، قبل الإضافات الخاصة بالمشروع.
+                      {shellAnswer}
                     </AccordionContent>
                   </AccordionItem>
                   <AccordionItem value="q4">

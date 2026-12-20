@@ -92,7 +92,7 @@ export default function AluminumVsUpvcWindowsRiyadh() {
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                to="/villa-finishing-cost-calculator-riyadh"
+                to="/villa-finishing-price-riyadh/"
                 className="inline-flex items-center justify-center rounded-2xl bg-[#f7b500] px-6 py-3 text-sm font-extrabold text-black transition hover:-translate-y-0.5 hover:shadow-lg"
               >
                 احسب تكلفة التشطيب
@@ -141,7 +141,7 @@ export default function AluminumVsUpvcWindowsRiyadh() {
               <p className="mt-3 text-sm leading-7 text-zinc-700">
                 بعد فهم الفروقات، استخدم{" "}
                 <Link
-                  to="/villa-finishing-cost-calculator-riyadh"
+                  to="/villa-finishing-price-riyadh/"
                   className="font-bold text-[#8a6500] underline underline-offset-4"
                 >
                   حاسبة تكلفة التشطيب
@@ -178,7 +178,7 @@ export default function AluminumVsUpvcWindowsRiyadh() {
                   تكييف، هدوء، وإحساس الجودة اليومي.
                 </p>
                 <Link
-                  to="/villa-finishing-cost-calculator-riyadh"
+                  to="/villa-finishing-price-riyadh/"
                   className="mt-5 inline-flex items-center justify-center rounded-2xl bg-[#f7b500] px-5 py-3 text-sm font-extrabold text-black"
                 >
                   افتح الحاسبة
@@ -370,7 +370,7 @@ export default function AluminumVsUpvcWindowsRiyadh() {
                   إضافية على المدى الطويل. لذلك من المفيد ربط هذا القرار بالتكلفة
                   العامة للمشروع عبر{" "}
                   <Link
-                    to="/villa-finishing-cost-calculator-riyadh"
+                    to="/villa-finishing-price-riyadh/"
                     className="font-bold text-[#8a6500] underline underline-offset-4"
                   >
                     حاسبة تكلفة التشطيب
@@ -462,7 +462,7 @@ export default function AluminumVsUpvcWindowsRiyadh() {
                     <p className="mt-3 text-sm leading-7 text-zinc-700">
                       استخدم{" "}
                       <Link
-                        to="/villa-finishing-cost-calculator-riyadh"
+                        to="/villa-finishing-price-riyadh/"
                         className="font-bold text-[#8a6500] underline underline-offset-4"
                       >
                         الحاسبة
@@ -490,7 +490,7 @@ export default function AluminumVsUpvcWindowsRiyadh() {
                   الراحة الحرارية؟ الهدوء؟ شكل الواجهة؟ الميزانية؟ ثم اربط القرار
                   بالصورة العامة للمشروع عبر{" "}
                   <Link
-                    to="/villa-finishing-cost-calculator-riyadh"
+                    to="/villa-finishing-price-riyadh/"
                     className="font-bold text-[#8a6500] underline underline-offset-4"
                   >
                     حاسبة تكلفة التشطيب في الرياض
@@ -604,7 +604,7 @@ export default function AluminumVsUpvcWindowsRiyadh() {
               <p className="mt-3 text-base leading-8 text-zinc-700">
                 ابدأ عبر{" "}
                 <Link
-                  to="/villa-finishing-cost-calculator-riyadh"
+                  to="/villa-finishing-price-riyadh/"
                   className="font-bold text-[#8a6500] underline underline-offset-4"
                 >
                   الحاسبة
@@ -634,7 +634,7 @@ export default function AluminumVsUpvcWindowsRiyadh() {
 
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link
-                  to="/villa-finishing-cost-calculator-riyadh"
+                  to="/villa-finishing-price-riyadh/"
                   className="inline-flex items-center justify-center rounded-2xl bg-[#f7b500] px-6 py-3 text-sm font-extrabold text-black transition hover:-translate-y-0.5 hover:shadow-lg"
                 >
                   احسب تكلفة التشطيب الآن

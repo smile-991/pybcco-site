@@ -2,34 +2,23 @@ import { campaignLabel, campaignTerms, isCampaignActive, standardBenefit } from 
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 
-function normalizeSaudiPhone(phone: string) {
-  const raw = String(phone || "")
-    .trim()
-    .replace(/\s+/g, "")
-    .replace(/-/g, "");
+import { normalizeSaudiPhone, estimateLevelLabel } from "../../src/lib/signupInputs";
+import { TAX_NOTE } from "../../src/lib/estimateRates";
 
-  if (!raw) return "";
+type SignupContext = {
+  request: Request;
+  env: { SUPABASE_URL: string; SUPABASE_SERVICE_ROLE_KEY: string; FROM_EMAIL: string; RESEND_API_KEY: string };
+};
 
-  if (raw.startsWith("+966")) {
-    return "0" + raw.slice(4);
-  }
-
-  if (raw.startsWith("966")) {
-    return "0" + raw.slice(3);
-  }
-
-  if (raw.startsWith("05")) {
-    return raw;
-  }
-
-  if (raw.startsWith("5") && raw.length === 9) {
-    return "0" + raw;
-  }
-
-  return raw;
+function escapeText(value: string) {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
-export async function onRequestPost(context: any) {
+function positiveNumber(value: unknown) {
+  return typeof value === "number" && value > 0 && Number.isSafeInteger(Math.round(value)) ? value : null;
+}
+
+export async function onRequestPost(context: SignupContext) {
   try {
     const supabaseUrl = context.env?.SUPABASE_URL;
     const supabaseServiceRoleKey = context.env?.SUPABASE_SERVICE_ROLE_KEY;
@@ -59,31 +48,20 @@ export async function onRequestPost(context: any) {
     const supabase = createClient(supabaseUrl, supabaseServiceRoleKey);
     const resend = new Resend(resendApiKey);
 
-    const body = await context.request.json();
-
-    const {
-      email,
-      name,
-      phone,
-      source,
-      area,
-      finishing_level,
-      estimated_cost,
-    } = body;
-
-    if (!email || !name || !phone) {
-      return new Response(
-        JSON.stringify({ error: "Missing required fields." }),
-        {
-          status: 400,
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+    const body = await context.request.json().catch(() => null);
+    const normalizedPhone = normalizeSaudiPhone(body?.phone);
+    const normalizedEmail = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    const normalizedName = typeof body?.name === "string" ? body.name.trim() : "";
+    if (!normalizedPhone || !normalizedName || normalizedName.length > 100 ||
+        !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(normalizedEmail) || normalizedEmail.length > 254) {
+      return Response.json({ error: "تحقق من الاسم والجوال والبريد الإلكتروني." }, { status: 400 });
     }
 
-    const normalizedPhone = normalizeSaudiPhone(phone);
-    const normalizedEmail = String(email).trim().toLowerCase();
-    const normalizedName = String(name).trim();
+    const source = ["construction", "construction_bone", "construction_finishing", "finishing", "offers-3-discount"]
+      .includes(body.source) ? body.source : "calculator";
+    const estimated_cost = positiveNumber(body.estimated_cost);
+    const area = estimated_cost && source !== "finishing" ? positiveNumber(body.area) : null;
+    const finishing_level = estimated_cost && estimateLevelLabel(body.finishing_level) ? body.finishing_level : null;
 
     const buildAndSendActivationEmail = async ({
       toEmail,
@@ -100,7 +78,7 @@ export async function onRequestPost(context: any) {
       finishingLevelValue?: string | null;
       estimatedCostValue?: number | null;
     }) => {
-      const activateUrl = `https://pybcco.com/activate-account?token=${encodeURIComponent(
+      const activateUrl = `https://pybcco.com/activate-account/?token=${encodeURIComponent(
         token
       )}`;
 
@@ -109,9 +87,8 @@ export async function onRequestPost(context: any) {
           ? `<p><strong>المساحة:</strong> ${areaValue} م²</p>`
           : "";
 
-      const levelText = finishingLevelValue
-        ? `<p><strong>مستوى التشطيب:</strong> ${finishingLevelValue}</p>`
-        : "";
+      const label = estimateLevelLabel(finishingLevelValue || "");
+      const levelText = label ? `<p><strong>فئة التقدير:</strong> ${label}</p>` : "";
 
       const estimateText =
         estimatedCostValue !== null && estimatedCostValue !== undefined
@@ -120,13 +97,13 @@ export async function onRequestPost(context: any) {
             ).toLocaleString("en-US")} ريال</p>`
           : "";
 
-      await resend.emails.send({
+      const { error: emailError } = await resend.emails.send({
         from: fromEmail,
         to: toEmail,
         subject: "فعّل حسابك الآن - PYBCCO",
         html: `
-          <div style="font-family:Arial,sans-serif;line-height:1.8;color:#111">
-            <h2>مرحبًا ${toName}</h2>
+          <div dir="rtl" style="font-family:Arial,sans-serif;line-height:1.8;color:#111">
+            <h2>مرحبًا ${escapeText(toName)}</h2>
             <p>تم استلام طلب إنشاء الحساب بنجاح.</p>
             <p>اضغط الزر التالي لتفعيل حسابك:</p>
 
@@ -142,6 +119,7 @@ export async function onRequestPost(context: any) {
             ${areaText}
             ${levelText}
             ${estimateText}
+            ${estimateText ? `<p>${TAX_NOTE}</p>` : ""}
 
             <hr style="margin:24px 0;border:none;border-top:1px solid #ddd" />
 
@@ -157,6 +135,7 @@ export async function onRequestPost(context: any) {
           </div>
         `,
       });
+      if (emailError) throw new Error("Activation email could not be delivered.");
     };
 
     const { data: existingUser, error: existingUserError } = await supabase
@@ -173,6 +152,11 @@ export async function onRequestPost(context: any) {
           headers: { "Content-Type": "application/json" },
         }
       );
+    }
+
+    // Never send a returning customer's activation link to a different address.
+    if (existingUser && String(existingUser.email || "").trim().toLowerCase() !== normalizedEmail) {
+      return Response.json({ error: "راجع البريد المرتبط بالحساب." }, { status: 409 });
     }
 
     const { data: existingLead, error: existingLeadError } = await supabase
@@ -312,13 +296,7 @@ export async function onRequestPost(context: any) {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });
-  } catch (err: any) {
-    return new Response(
-      JSON.stringify({ error: err?.message || "Unknown error" }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+  } catch {
+    return Response.json({ error: "تعذّر إتمام التسجيل، حاول مجددًا بعد قليل." }, { status: 500 });
   }
 }

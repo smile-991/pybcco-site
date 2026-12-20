@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
-export async function onRequestGet(context: any) {
+export async function onRequestGet(context: { request: Request; env: { SUPABASE_URL: string; SUPABASE_SERVICE_ROLE_KEY: string } }) {
   try {
     const supabaseUrl = context.env?.SUPABASE_URL;
     const supabaseServiceRoleKey = context.env?.SUPABASE_SERVICE_ROLE_KEY;
@@ -66,7 +66,7 @@ export async function onRequestGet(context: any) {
       );
     }
 
-    let finalUser: any = null;
+    let finalUser: { id: string; name: string; phone: string; email: string };
 
     const { data: existingUser, error: existingUserError } = await supabase
       .from("users")
@@ -85,6 +85,9 @@ export async function onRequestGet(context: any) {
     }
 
     if (existingUser) {
+      if (String(existingUser.email || "").trim().toLowerCase() !== email) {
+        return Response.json({ error: "رابط التفعيل غير صالح لهذا الحساب." }, { status: 400 });
+      }
       finalUser = existingUser;
     } else {
       const userId = crypto.randomUUID();
@@ -114,26 +117,43 @@ export async function onRequestGet(context: any) {
       finalUser = createdUser;
     }
 
-    if (lead.estimated_cost !== null && lead.estimated_cost !== undefined) {
-      const { data: existingEstimate } = await supabase
+    // Signup carries an estimate summary only. Detailed line items remain in the
+    // calculator tab, where a signed-in user can save the full result.
+    let estimateSaved: boolean | null = null;
+    const total = Number(lead.estimated_cost);
+    if (Number.isFinite(total) && total > 0) {
+      const area = Number(lead.area) > 0 ? Number(lead.area) : 0;
+      const level = lead.finishing_level || (area ? "standard" : "boq");
+      const workType = source === "construction_bone" || level === "bone" ? "bone"
+        : source === "construction" ? "turnkey" : "finishing";
+      const { data: existingEstimate, error: lookupError } = await supabase
         .from("calculator_results")
         .select("id")
         .eq("user_id", finalUser.id)
-        .eq("estimated_cost", lead.estimated_cost)
-        .eq("area", lead.area)
-        .eq("finishing_level", lead.finishing_level)
+        .eq("estimated_cost", total)
+        .eq("area", area)
+        .eq("finishing_level", level)
+        .eq("work_type", workType)
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
 
-      if (!existingEstimate) {
-        await supabase.from("calculator_results").insert({
+      estimateSaved = !lookupError && !!existingEstimate;
+      if (!lookupError && !existingEstimate) {
+        const { error: saveError } = await supabase.from("calculator_results").insert({
+          id: crypto.randomUUID(),
           user_id: finalUser.id,
-          phone,
-          area: lead.area,
-          finishing_level: lead.finishing_level,
-          estimated_cost: lead.estimated_cost,
+          area,
+          finishing_level: level,
+          work_type: workType,
+          estimated_cost: total,
+          base_total: 0,
+          extras_total: 0,
+          grand_total: total,
+          items_json: [],
+          created_at: new Date().toISOString(),
         });
+        estimateSaved = !saveError;
       }
     }
 
@@ -204,6 +224,7 @@ export async function onRequestGet(context: any) {
     return new Response(
       JSON.stringify({
         success: true,
+        estimateSaved,
         message: "تم تفعيل الحساب بنجاح.",
         user: {
           id: finalUser.id,
@@ -221,13 +242,7 @@ export async function onRequestGet(context: any) {
         headers: responseHeaders,
       }
     );
-  } catch (err: any) {
-    return new Response(
-      JSON.stringify({ error: err?.message || "Unknown error" }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+  } catch {
+    return Response.json({ error: "تعذّر إكمال التفعيل." }, { status: 500 });
   }
 }

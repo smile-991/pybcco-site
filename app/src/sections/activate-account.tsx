@@ -92,9 +92,13 @@ export default function ActivateAccountSection() {
         );
 
         setSuccess(true);
-        setMessage("تم تفعيل الحساب بنجاح.");
-      } catch (error: any) {
-        setMessage(error?.message || "حدث خطأ أثناء التفعيل.");
+        setMessage(activateData.estimateSaved === true
+          ? "تم تفعيل الحساب وحفظ ملخص تقديرك. يمكنك الرجوع إلى تبويب الحاسبة لمراجعة التفاصيل."
+          : activateData.estimateSaved === false
+            ? "تم تفعيل الحساب، وتعذّر حفظ الملخص. ارجع إلى تبويب الحاسبة واضغط حفظ التقدير مجددًا."
+            : "تم تفعيل الحساب بنجاح.");
+      } catch {
+        setMessage("تعذّر التفعيل. تأكد من صلاحية الرابط أو اطلب رابطًا جديدًا.");
       } finally {
         setLoading(false);
       }
@@ -113,7 +117,7 @@ export default function ActivateAccountSection() {
     />
 
 
-    <section className="w-full py-16">
+    <section className="w-full pt-24 pb-16">
       <div className="mx-auto max-w-3xl px-4">
         <div className="rounded-2xl border border-yellow-500/20 bg-white p-8 text-center shadow-sm">
           <h1 className="mb-4 text-3xl font-bold text-black">تفعيل الحساب</h1>

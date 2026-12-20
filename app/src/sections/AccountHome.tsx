@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SeoHead from "@/components/SeoHead";
+import { estimateLevelLabel } from "@/lib/signupInputs";
+import { TAX_NOTE } from "@/lib/estimateRates";
 
 type ActivatedUser = {
   phone: string;
@@ -40,7 +42,7 @@ const STORAGE_KEY = "pybcco_activated_user";
 function formatDate(value?: string) {
   if (!value) return "-";
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
+  if (Number.isNaN(d.getTime())) return "غير متاح";
   return d.toLocaleDateString("ar-SA", {
     year: "numeric",
     month: "long",
@@ -48,12 +50,21 @@ function formatDate(value?: string) {
   });
 }
 
-function money(value: any) {
+function escapePrintText(value: unknown) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function money(value: number) {
   const x = Number(value || 0);
   return new Intl.NumberFormat("ar-SA").format(x);
 }
 
-function normalizeSavedItems(items: any): Array<{
+function normalizeSavedItems(items?: SavedItem[]): Array<{
   title: string;
   quantity: number;
   unit: string;
@@ -75,7 +86,7 @@ function normalizeSavedItems(items: any): Array<{
         total,
       };
     })
-    .filter((item) => item.title && item.total > 0);
+    .filter((item) => item.title && Number.isFinite(item.total) && item.total > 0);
 }
 
 function workTypeLabel(value?: string) {
@@ -85,6 +96,7 @@ function workTypeLabel(value?: string) {
 
   if (v === "finishing") return "تشطيب";
   if (v === "bone") return "عظم";
+  if (v === "turnkey") return "تسليم مفتاح";
   if (v === "full") return "تشطيب كامل";
   if (v === "bone_to_finish") return "تشطيب عظم إلى تسليم";
   if (v === "renovation") return "ترميم / تجديد";
@@ -217,10 +229,42 @@ if (
 
   const baseTotal = Number(latestResult?.base_total || 0);
   const extrasTotal = Number(latestResult?.extras_total || 0);
-  const grandTotal =
-    Number(latestResult?.grand_total || 0) > 0
-      ? Number(latestResult?.grand_total || 0)
-      : Number(latestResult?.estimated_cost || 0);
+  const itemTotal = savedItems.reduce((sum, item) => sum + item.total, 0);
+  const grandTotal = [
+    Number(latestResult?.grand_total),
+    Number(latestResult?.estimated_cost),
+    baseTotal + extrasTotal,
+    itemTotal,
+  ].find((amount) => Number.isFinite(amount) && amount > 0) ?? 0;
+  const area = Number(latestResult?.area);
+  const workType = latestResult?.work_type;
+  const structural = workType === "bone" || latestResult?.finishing_level === "bone";
+  const byItem = latestResult?.finishing_level === "boq" ||
+    (savedItems.length > 0 && workType === "finishing" && !(area > 0) && baseTotal === 0);
+  const levelLabel = estimateLevelLabel(byItem ? "boq" : latestResult?.finishing_level || "");
+  const quoteDate = formatDate(latestResult?.created_at);
+
+  // The account view and the printable copy use the same available fields.
+  const metadata = [
+    { label: "نوع العمل", value: workTypeLabel(structural ? "bone" : workType) },
+    ...(!structural && levelLabel
+      ? [{ label: byItem ? "طريقة التقدير" : "مستوى التشطيب", value: levelLabel }]
+      : []),
+    ...(Number.isFinite(area) && area > 0
+      ? [{ label: "المساحة", value: `${money(area)} م²` }]
+      : []),
+    { label: "تاريخ الحفظ", value: quoteDate },
+  ];
+  const totals = [
+    ...(baseTotal > 0 && (extrasTotal > 0 || baseTotal !== grandTotal)
+      ? [{ label: "التكلفة الأساسية", value: baseTotal }]
+      : []),
+    ...(extrasTotal > 0 && (baseTotal > 0 || extrasTotal !== grandTotal)
+      ? [{ label: "إجمالي البنود الإضافية", value: extrasTotal }]
+      : []),
+    { label: "الإجمالي التقديري", value: grandTotal },
+  ];
+  const summaryNote = "هذا ملخص للتكلفة التقديرية. لم تُحفظ معه كميات أو بنود تفصيلية.";
 
   const handleLogout = async () => {
     localStorage.removeItem(STORAGE_KEY);
@@ -314,28 +358,15 @@ if (
   const handleDownloadPdf = () => {
     if (!latestResult || !user) return;
 
-    const quoteDate = formatDate(latestResult.created_at);
-    const itemsRows = savedItems.length
-      ? savedItems
-          .map(
-            (item, index) => `
-              <tr>
-                <td style="padding:10px;border:1px solid #d4d4d4;text-align:center;">${index + 1}</td>
-                <td style="padding:10px;border:1px solid #d4d4d4;">${item.title}</td>
-                <td style="padding:10px;border:1px solid #d4d4d4;text-align:center;">${item.quantity}</td>
-                <td style="padding:10px;border:1px solid #d4d4d4;text-align:center;">${item.unit || "-"}</td>
-                <td style="padding:10px;border:1px solid #d4d4d4;text-align:center;">${money(item.total)} ريال</td>
-              </tr>
-            `
-          )
-          .join("")
-      : `
-        <tr>
-          <td colspan="5" style="padding:14px;border:1px solid #d4d4d4;text-align:center;">
-            لا توجد بنود إضافية محفوظة داخل هذا التقدير.
-          </td>
-        </tr>
-      `;
+    const itemsRows = savedItems.map((item, index) => `
+      <tr>
+        <td>${index + 1}</td>
+        <td style="text-align:right">${escapePrintText(item.title)}</td>
+        <td>${escapePrintText(item.quantity)}</td>
+        <td>${escapePrintText(item.unit || "-")}</td>
+        <td>${escapePrintText(money(item.total))} ريال</td>
+      </tr>
+    `).join("");
 
     const html = `
       <html dir="rtl" lang="ar">
@@ -412,6 +443,8 @@ if (
               margin-top:18px;
               font-size:14px;
             }
+            tr, .totals, .note { break-inside: avoid; }
+            td { padding:10px; border:1px solid #d4d4d4; text-align:center; overflow-wrap:anywhere; }
             thead th{
               background:#111827;
               color:#ffffff;
@@ -485,68 +518,50 @@ if (
               <div class="quote-box">
                 <div class="quote-title">عرض سعر تقديري</div>
                 <div class="brand-sub">
-                  التاريخ: ${quoteDate}<br />
-                  رقم الجوال: ${user.phone}<br />
+                  التاريخ: ${escapePrintText(quoteDate)}<br />
+                  رقم الجوال: ${escapePrintText(user.phone)}<br />
                   الموقع: pybcco.com
                 </div>
               </div>
             </div>
 
             <div class="meta">
-              <div class="meta-card">
-                <div class="meta-label">نوع العمل</div>
-                <div class="meta-value">${workTypeLabel(latestResult.work_type)}</div>
-              </div>
-
-              <div class="meta-card">
-                <div class="meta-label">مستوى التشطيب</div>
-                <div class="meta-value">${latestResult.finishing_level || "-"}</div>
-              </div>
-
-              <div class="meta-card">
-                <div class="meta-label">المساحة</div>
-                <div class="meta-value">${latestResult.area || 0} م²</div>
-              </div>
-
-              <div class="meta-card">
-                <div class="meta-label">تاريخ حفظ التقدير</div>
-                <div class="meta-value">${quoteDate}</div>
-              </div>
+              ${metadata.map(({ label, value }) => `
+                <div class="meta-card">
+                  <div class="meta-label">${escapePrintText(label)}</div>
+                  <div class="meta-value">${escapePrintText(value)}</div>
+                </div>
+              `).join("")}
             </div>
 
+            ${savedItems.length ? `
             <table>
               <thead>
                 <tr>
-                  <th style="width:60px;">#</th>
+                  <th style="width:5%;">#</th>
                   <th>البند</th>
-                  <th style="width:120px;">الكمية</th>
-                  <th style="width:120px;">الوحدة</th>
-                  <th style="width:180px;">الإجمالي</th>
+                  <th style="width:12%;">الكمية</th>
+                  <th style="width:12%;">الوحدة</th>
+                  <th style="width:20%;">الإجمالي</th>
                 </tr>
               </thead>
-              <tbody>
-                ${itemsRows}
-              </tbody>
+              <tbody>${itemsRows}</tbody>
             </table>
+            ` : `<p>${escapePrintText(summaryNote)}</p>`}
 
             <div class="totals">
-              <div class="total-row">
-                <span>التكلفة الأساسية</span>
-                <strong>${money(baseTotal)} ريال</strong>
-              </div>
-              <div class="total-row">
-                <span>إجمالي البنود الإضافية</span>
-                <strong>${money(extrasTotal)} ريال</strong>
-              </div>
-              <div class="total-row grand">
-                <span>الإجمالي النهائي</span>
-                <strong>${money(grandTotal)} ريال</strong>
-              </div>
+              ${totals.map(({ label, value }, index) => `
+                <div class="total-row${index === totals.length - 1 ? " grand" : ""}">
+                  <span>${escapePrintText(label)}</span>
+                  <strong>${escapePrintText(money(value))} ريال</strong>
+                </div>
+              `).join("")}
             </div>
 
             <div class="note">
               هذا عرض سعر تقديري أولي مبني على البيانات المُدخلة في الحاسبة، والغرض منه إعطاء تصور مبدئي عن تكلفة المشروع.
-              السعر النهائي الفعلي يخضع للمخططات، المعاينة، المواصفات النهائية، الموقع، وكميات التنفيذ الفعلية.
+              يتحدد السعر النهائي حسب المخططات والمعاينة والمواصفات وكميات التنفيذ الفعلية.
+              ${escapePrintText(TAX_NOTE)}
             </div>
 
             <div class="footer">
@@ -672,13 +687,10 @@ if (
                         state: {
                           calculator_result_id: latestResult.id,
                           work_type: latestResult.work_type,
-                          finishing_level: latestResult.finishing_level,
+                          finishing_level: byItem ? "boq" : latestResult.finishing_level,
                           area: latestResult.area,
                           items_json: latestResult.items_json || [],
-                          grand_total:
-                            Number(latestResult.grand_total || 0) > 0
-                              ? Number(latestResult.grand_total || 0)
-                              : Number(latestResult.estimated_cost || 0),
+                          grand_total: grandTotal,
                         },
                       })
                     }
@@ -703,120 +715,78 @@ if (
             <p className="text-sm text-gray-500">جاري تحميل آخر التقديرات...</p>
           ) : latestResult ? (
             <div className="space-y-5">
-              <div className="grid gap-4 md:grid-cols-4">
-                <div className="rounded-xl bg-gray-50 p-4">
-                  <div className="mb-2 text-sm text-gray-500">المساحة</div>
-                  <div className="font-semibold text-black">
-                    {latestResult.area || 0} م²
+              <div className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
+                {metadata.map(({ label, value }) => (
+                  <div key={label} className="rounded-xl bg-gray-50 p-4">
+                    <div className="mb-2 text-sm text-gray-500">{label}</div>
+                    <div className="font-semibold text-black">{value}</div>
                   </div>
-                </div>
-
-                <div className="rounded-xl bg-gray-50 p-4">
-                  <div className="mb-2 text-sm text-gray-500">مستوى التشطيب</div>
-                  <div className="font-semibold text-black">
-                    {latestResult.finishing_level || "-"}
-                  </div>
-                </div>
-
-                <div className="rounded-xl bg-gray-50 p-4">
-                  <div className="mb-2 text-sm text-gray-500">نوع العمل</div>
-                  <div className="font-semibold text-black">
-                    {workTypeLabel(latestResult.work_type)}
-                  </div>
-                </div>
-
-                <div className="rounded-xl bg-gray-50 p-4">
-                  <div className="mb-2 text-sm text-gray-500">تاريخ الحفظ</div>
-                  <div className="font-semibold text-black">
-                    {formatDate(latestResult.created_at)}
-                  </div>
-                </div>
+                ))}
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border">
-                <table className="min-w-full text-right">
-                  <thead className="bg-black text-white">
-                    <tr>
-                      <th className="px-4 py-3 text-sm font-bold">البند</th>
-                      <th className="px-4 py-3 text-sm font-bold">الكمية</th>
-                      <th className="px-4 py-3 text-sm font-bold">الوحدة</th>
-                      <th className="px-4 py-3 text-sm font-bold">الإجمالي</th>
-                      <th className="px-4 py-3 text-sm font-bold">إجراء</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {savedItems.length > 0 ? (
-                      savedItems.map((item, index) => (
-                        <tr
-                          key={`${item.title}-${index}`}
-                          className="border-t bg-white"
-                        >
-                          <td className="px-4 py-3 text-sm text-gray-800">
-                            {item.title}
-                          </td>
-                          <td className="px-4 py-3 text-sm font-semibold text-black">
-                            {item.quantity}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-700">
-                            {item.unit || "-"}
-                          </td>
-                          <td className="px-4 py-3 text-sm font-bold text-black">
-                            {money(item.total)} ريال
-                          </td>
-                          <td className="px-4 py-3 text-center">
-                            <button
-                              onClick={() => handleDeleteItem(index)}
-                              disabled={deletingItemIndex === index}
-                              className="text-sm font-bold text-red-600 transition hover:underline disabled:opacity-60"
-                            >
-                              {deletingItemIndex === index ? "جاري الحذف..." : "حذف"}
-                            </button>
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr className="border-t bg-white">
-                        <td
-                          colSpan={5}
-                          className="px-4 py-6 text-center text-sm text-gray-500"
-                        >
-                          لا توجد بنود إضافية محفوظة داخل هذا التقدير.
-                        </td>
+              {savedItems.length > 0 ? (
+                <div className="overflow-x-auto rounded-2xl border">
+                  <table className="min-w-full text-right">
+                    <thead className="bg-black text-white">
+                      <tr>
+                        <th className="px-4 py-3 text-sm font-bold">البند</th>
+                        <th className="px-4 py-3 text-sm font-bold">الكمية</th>
+                        <th className="px-4 py-3 text-sm font-bold">الوحدة</th>
+                        <th className="px-4 py-3 text-sm font-bold">الإجمالي</th>
+                        <th className="px-4 py-3 text-sm font-bold">إجراء</th>
                       </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
 
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="rounded-xl bg-gray-50 p-4">
-                  <div className="mb-2 text-sm text-gray-500">التكلفة الأساسية</div>
-                  <div className="font-bold text-black">
-                    {money(baseTotal)} ريال
-                  </div>
+                    <tbody>
+                      {savedItems.map((item, index) => (
+                          <tr
+                            key={`${item.title}-${index}`}
+                            className="border-t bg-white"
+                          >
+                            <td className="px-4 py-3 text-sm text-gray-800">
+                              {item.title}
+                            </td>
+                            <td className="px-4 py-3 text-sm font-semibold text-black">
+                              {item.quantity}
+                            </td>
+                            <td className="px-4 py-3 text-sm text-gray-700">
+                              {item.unit || "-"}
+                            </td>
+                            <td className="px-4 py-3 text-sm font-bold text-black">
+                              {money(item.total)} ريال
+                            </td>
+                            <td className="px-4 py-3 text-center">
+                              <button
+                                onClick={() => handleDeleteItem(index)}
+                                disabled={deletingItemIndex === index}
+                                className="text-sm font-bold text-red-600 transition hover:underline disabled:opacity-60"
+                              >
+                                {deletingItemIndex === index ? "جاري الحذف..." : "حذف"}
+                              </button>
+                            </td>
+                          </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
+              ) : (
+                <p className="text-sm leading-7 text-gray-600">{summaryNote}</p>
+              )}
 
-                <div className="rounded-xl bg-gray-50 p-4">
-                  <div className="mb-2 text-sm text-gray-500">
-                    إجمالي البنود الإضافية
+              <div className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
+                {totals.map(({ label, value }, index) => (
+                  <div key={label} className={index === totals.length - 1
+                    ? "rounded-xl border border-yellow-300 bg-yellow-50 p-4"
+                    : "rounded-xl bg-gray-50 p-4"}>
+                    <div className="mb-2 text-sm text-gray-600">{label}</div>
+                    <div className="text-lg font-extrabold text-black">{money(value)} ريال</div>
                   </div>
-                  <div className="font-bold text-black">
-                    {money(extrasTotal)} ريال
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-yellow-300 bg-yellow-50 p-4">
-                  <div className="mb-2 text-sm text-gray-600">الإجمالي النهائي</div>
-                  <div className="text-lg font-extrabold text-black">
-                    {money(grandTotal)} ريال
-                  </div>
-                </div>
+                ))}
               </div>
 
               <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-4">
                 <p className="text-sm leading-8 text-gray-700">
-                  هذا التقدير محفوظ داخل حسابك كمرجع مبدئي. 
+                  هذا التقدير محفوظ داخل حسابك كمرجع مبدئي. {TAX_NOTE}
                 </p>
               </div>
             </div>

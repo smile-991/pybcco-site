@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { serviceForPath } from "@/lib/projectQuote";
+import { useLocation, useNavigate } from "react-router-dom";
+import { phone, serviceForPath, trackQuoteClick } from "@/lib/projectQuote";
 import {
   Menu,
   Phone,
@@ -36,11 +36,24 @@ const storeLinks = [
 ];
 
 export default function Navbar() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const page = pathname.replace(/\/$/, "") || "/";
+  const decor = storeLinks.find(item => item.href === page);
+  const category = page.split("/")[2];
   const service = serviceForPath(pathname);
   const quoteTarget = ["/", "/offers", "/bathroom-renovation-riyadh", "/construction-company-riyadh"].includes(pathname.replace(/\/$/, "") || "/")
     ? "#project-quote"
     : `/offers/${service ? "?service=" + service : ""}#project-quote`;
+  const calculatorTarget = decor || page === "/villa-finishing-price-riyadh"
+    ? `/villa-finishing-price-riyadh/${decor ? (category ? "?category=" + category : "") : search}#boq`
+    : service === "bathroom"
+      ? "/bathroom-renovation-riyadh/#bathroom-estimate"
+      : service === "finishing"
+        ? "/villa-construction-cost-calculator-riyadh/?service=finishing&level=standard#calc"
+        : page.includes("bone")
+          ? "/villa-construction-cost-calculator-riyadh/?service=bone#calc"
+          : `/villa-construction-cost-calculator-riyadh/${page === "/villa-construction-cost-calculator-riyadh" ? search : ""}#calc`;
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -51,22 +64,24 @@ export default function Navbar() {
   }, []);
 
   const goTo = (href: string) => {
-    if (!href.startsWith("#")) {
-      window.location.href = href;
-      setIsOpen(false);
-      return;
-    }
-
-    if (window.location.pathname === "/" || href === "#project-quote") {
-      const el = document.querySelector(href);
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-      setIsOpen(false);
-      return;
-    }
-
-    window.location.href = `/${href}`;
     setIsOpen(false);
+    if (!href.startsWith("#")) {
+      navigate(href);
+    } else if (href === "#project-quote" || page === "/") {
+      navigate({ pathname, search, hash: href });
+    } else {
+      navigate("/" + href);
+    }
   };
+
+  function requestQuote() {
+    if (!decor) return goTo(quoteTarget);
+    setIsOpen(false);
+    const product = category ? decor.name : "ألواح الديكور";
+    const message = `السلام عليكم، أرغب في عرض سعر لتوريد وتركيب ${product}. ما المقاسات المطلوبة؟`;
+    trackQuoteClick("decor", "whatsapp");
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+  }
 
   // ✅ Desktop Links Strategy (Professional + Stable with Zoom)
   // 2XL: show all
@@ -110,7 +125,7 @@ export default function Navbar() {
               variant="outline"
               className={`hidden xl:flex font-bold px-3 py-1.5 text-sm whitespace-nowrap ${
                 isScrolled
-                  ? "border-gold text-gold hover:bg-gold/10"
+                  ? "border-amber-600 text-amber-900 hover:bg-gold/10"
                   : "border-gold text-gold bg-transparent hover:bg-white/10"
               }`}
             >
@@ -214,7 +229,7 @@ export default function Navbar() {
                     {storeLinks.map((item) => (
                       <a
                         key={item.href}
-                        href={item.href}
+                        href={item.href.startsWith("#") ? "/" + item.href : item.href}
                         onClick={(e) => {
                           e.preventDefault();
                           goTo(item.href);
@@ -300,7 +315,7 @@ export default function Navbar() {
                   {desktopMoreLinks.map((item) => (
                     <a
                       key={item.href}
-                      href={item.href}
+                      href={item.href.startsWith("#") ? "/" + item.href : item.href}
                       onClick={(e) => {
                         e.preventDefault();
                         goTo(item.href);
@@ -323,7 +338,7 @@ export default function Navbar() {
                   {storeLinks.map((item) => (
                     <a
                       key={item.href}
-                      href={item.href}
+                      href={item.href.startsWith("#") ? "/" + item.href : item.href}
                       onClick={(e) => {
                         e.preventDefault();
                         goTo(item.href);
@@ -479,18 +494,18 @@ export default function Navbar() {
               variant="outline"
               className={`font-bold px-2.5 py-1.5 text-sm whitespace-nowrap ${
                 isScrolled
-                  ? "border-gold text-gold hover:bg-gold/10"
+                  ? "border-amber-600 text-amber-900 hover:bg-gold/10"
                   : "border-gold text-gold bg-transparent hover:bg-white/10"
               }`}
             >
-              <a href="/villa-finishing-price-riyadh">
+              <a href={calculatorTarget}>
                 <Calculator className="w-4 h-4 ml-2" />
                 احسب التكلفة
               </a>
             </Button>
 
             <Button
-              onClick={() => goTo(quoteTarget)}
+              onClick={requestQuote}
               className="bg-gold hover:bg-gold/90 text-black font-bold px-3 py-1.5 text-sm whitespace-nowrap"
             >
               طلب عرض سعر
@@ -500,7 +515,7 @@ export default function Navbar() {
           {/* ===== Mobile Menu ===== */}
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <button type="button" className="mr-auto rounded-lg bg-gold px-3 py-2 text-sm font-extrabold text-black lg:hidden"
-              onClick={() => goTo(quoteTarget)}>
+              onClick={requestQuote}>
               اطلب عرض سعر
             </button>
             <SheetTrigger asChild className="lg:hidden">
@@ -682,7 +697,7 @@ export default function Navbar() {
                     className="w-full border-gold text-gold hover:bg-white/10 font-bold mb-3 whitespace-nowrap"
                   >
                     <a
-                      href="/villa-finishing-price-riyadh"
+                      href={calculatorTarget}
                       onClick={() => setIsOpen(false)}
                     >
                       <Calculator className="w-5 h-5 ml-2" />
@@ -691,7 +706,7 @@ export default function Navbar() {
                   </Button>
 
                   <Button
-                    onClick={() => goTo(quoteTarget)}
+                    onClick={requestQuote}
                     className="w-full bg-gold hover:bg-gold/90 text-black font-bold whitespace-nowrap"
                   >
                     طلب عرض سعر

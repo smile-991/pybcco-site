@@ -72,6 +72,20 @@ if (!fs.existsSync(redirectsPath)) {
 const staticRoutes = extractAppRoutes().filter(
   (routePath) => routePath !== "*" && !routePath.includes(":"),
 );
+// Server redirects do not run on a React Router click. Keep all internal
+// journey links on their canonical routes, including those inside articles.
+if (fs.existsSync(redirectsPath)) {
+  const aliases = [...read(redirectsPath).matchAll(/^(\/\S+)\s+(\/\S+)\s+301$/gm)];
+  const components = walk(path.join(ROOT, "src"), file => file.endsWith(".tsx") && file !== APP_FILE);
+  for (const [, alias, target] of aliases) {
+    if (!staticRoutes.includes(target)) error(`Redirect target has no route: ${target}`);
+    for (const file of components) {
+      if (read(file).includes('"' + alias + '"') || read(file).includes('"' + alias + '/"')) {
+        error(`Use ${target}/ instead of ${alias} in ${path.relative(ROOT, file)}`);
+      }
+    }
+  }
+}
 for (const routePath of staticRoutes) {
   const filePath = routeFile(routePath);
   if (!fs.existsSync(filePath)) {

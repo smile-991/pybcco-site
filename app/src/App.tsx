@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route, useLocation } from "react-router-dom";
 
 import MobileContact from "./components/MobileContact";
 import Navbar from "./sections/Navbar";
@@ -411,13 +411,28 @@ const OpenVsClosedKitchenSaudiHome = lazy(
     )
 );
 
+// Mirror the four permanent redirects in public/_redirects for client navigation.
+// Keeping these out of the canonical routes avoids creating duplicate SEO pages.
+const legacyPaths = new Map([
+  ["/projects-gallery", "/projects/"],
+  ["/villa-finishing-cost-calculator-riyadh", "/villa-finishing-price-riyadh/"],
+  ["/engineering-insights/comparisons-options/ceramic-vs-porcelain", "/engineering-insights/comparisons-options/ceramic-vs-porcelain-riyadh/"],
+  ["/engineering-insights/comparisons-options/turnkey-vs-contractors", "/engineering-insights/comparisons-options/turnkey-vs-separate-contractors-riyadh/"],
+]);
+
+function UnmatchedRoute() {
+  const { pathname, search, hash } = useLocation();
+  const target = legacyPaths.get(pathname.replace(/\/$/, ""));
+  return target ? <Navigate replace to={{ pathname: target, search, hash }} /> : <NotFound />;
+}
+
 export default function App() {
   return (
     <div className="min-h-screen bg-white" dir="rtl">
       <Navbar />
 
       <div className="pt-18">
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="min-h-screen bg-stone-50" role="status"><span className="sr-only">جارٍ تحميل الصفحة</span></div>}>
           <ScrollToTop />
           <Routes>
             <Route path="/" element={<Home />} />
@@ -782,7 +797,7 @@ export default function App() {
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<TermsAndConditions />} />
 
-            <Route path="*" element={<NotFound />} />
+            <Route path="*" element={<UnmatchedRoute />} />
           </Routes>
           <MobileContact />
         </Suspense>

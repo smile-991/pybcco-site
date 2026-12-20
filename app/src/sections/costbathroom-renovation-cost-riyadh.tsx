@@ -1,6 +1,9 @@
 import SeoHead from "@/components/SeoHead";
+import {
+  bathroomGuideDate, bathroomLevels, bathroomRange, bathroomService, partialBathroom,
+} from "@/data/bathroomPrices";
 import { phone, trackQuoteClick } from "@/lib/projectQuote";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Calculator } from "lucide-react";
 import RelatedVideoSection from "@/components/video/RelatedVideoSection";
 import {
   getVideoBySlug,
@@ -32,7 +35,6 @@ const BEFORE_IMAGE = `${SITE_URL}/images/bathroom-renovation.webp`;
 const AFTER_IMAGE = `${SITE_URL}/images/bathroom.webp`;
 const ARTICLE_IMAGE = AFTER_IMAGE;
 
-const bathroomService = "/bathroom-renovation-riyadh/";
 const whatsappText =
   "السلام عليكم، قرأت دليل تكلفة ترميم الحمامات وأرغب في عرض سعر لترميم حمامي في الرياض. ما الصور والمقاسات المطلوبة؟";
 const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(
@@ -186,33 +188,6 @@ export default function BathroomRenovationCostRiyadh() {
     ],
   };
 
-  const pricePackages = [
-    {
-      type: "ترميم حمام اقتصادي",
-      range: "6,000 – 8,000",
-      note:
-        "مناسب للحمام الصغير أو القياسي مع بلاط وأدوات صحية عملية، ودون تغييرات كبيرة في المواقع.",
-    },
-    {
-      type: "ترميم حمام متوسط",
-      range: "8,000 – 11,000",
-      note:
-        "يشمل غالبًا تكسير، سباكة، عزل، بلاط بجودة جيدة، أدوات صحية مناسبة، وتشطيب أوضح.",
-    },
-    {
-      type: "ترميم حمام بمواصفات أعلى",
-      range: "11,000 – 18,000+",
-      note:
-        "حسب نوع البلاط، الشاور بوكس، النيشات، الخلاطات، الإضاءة، وتغيير مواقع السباكة.",
-    },
-    {
-      type: "تعديل جزئي فقط",
-      range: null,
-      note:
-        "مثل تغيير كرسي أو مغسلة أو خلاط أو معالجة تهريب محدود، ولا يُحسب مثل ترميم الحمام الكامل.",
-    },
-  ];
-
   const includedItems = [
     [
       "التكسير والإزالة",
@@ -341,7 +316,7 @@ export default function BathroomRenovationCostRiyadh() {
             </h1>
 
             <p className="mt-3 max-w-3xl leading-8 text-white/80">
-              تقديرات يونيو 2026 لحمام قياسي تشمل التكسير والسباكة والعزل
+              تقديرات {bathroomGuideDate} لحمام قياسي تشمل التكسير والسباكة والعزل
               والبلاط والأدوات الصحية والكهرباء.
             </p>
 
@@ -362,8 +337,15 @@ export default function BathroomRenovationCostRiyadh() {
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
-                to={`${bathroomService}#project-quote`}
+                to={`${bathroomService}#bathroom-estimate`}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-4 py-3.5 font-extrabold text-black hover:bg-gold-300"
+              >
+                <Calculator size={18} aria-hidden="true" />
+                احسب تكلفة ترميم حماماتك
+              </Link>
+              <Link
+                to={`${bathroomService}#project-quote`}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-gold/50 px-4 py-3.5 font-extrabold text-gold hover:bg-gold/10"
               >
                 اطلب تسعير حمامك
                 <ArrowLeft size={18} aria-hidden="true" />
@@ -493,11 +475,11 @@ export default function BathroomRenovationCostRiyadh() {
                 </tr>
               </thead>
               <tbody>
-                {pricePackages.map((row) => (
+                {[...bathroomLevels, partialBathroom].map((row) => (
                   <tr key={row.type} className="grid gap-2 border-t border-white/10 p-4 md:table-row">
                     <th scope="row" className="text-right font-bold text-white md:p-4">{row.type}</th>
                     <td className="whitespace-nowrap font-extrabold text-gold md:p-4">
-                      {row.range ? <><bdi dir="ltr">{row.range}</bdi> ريال</> : "حسب المعاينة"}
+                      {"low" in row ? <><bdi dir="ltr">{bathroomRange(row)}</bdi> ريال</> : "حسب المعاينة"}
                     </td>
                     <td className="leading-7 text-white/70 md:p-4">
                       {row.note}
@@ -507,6 +489,13 @@ export default function BathroomRenovationCostRiyadh() {
               </tbody>
             </table>
           </div>
+          <Link
+            to={`${bathroomService}#bathroom-estimate`}
+            className="mt-4 inline-flex min-h-12 items-center gap-2 font-bold text-gold hover:underline"
+          >
+            <Calculator className="shrink-0" size={19} aria-hidden="true" />
+            احسب الإجمالي حسب عدد الحمامات ومستوى التشطيب
+          </Link>
           <Link
             to={bathroomService}
             className="mt-4 flex items-center gap-4 rounded-2xl border border-gold/25 p-3 hover:bg-gold/10"

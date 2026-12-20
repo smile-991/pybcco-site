@@ -1,3 +1,5 @@
+import { FINISHING_RATES, TURNKEY_RATES, TAX_NOTE } from "@/lib/estimateRates";
+import FinishingEstimateTable from "./FinishingEstimateTable";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import SeoHead from "@/components/SeoHead";
@@ -9,14 +11,18 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-type JsonLd = Record<string, any>;
+type JsonLd = Record<string, unknown>;
 
 const SITE_URL = "https://pybcco.com";
 const CANONICAL =
   "https://pybcco.com/engineering-insights/cost/villa-finishing-cost-riyadh";
 
 const DATE_PUBLISHED = "2026-03-06";
-const DATE_MODIFIED = "2026-03-06";
+const DATE_MODIFIED = "2026-12-20";
+
+const finishingAnswer = `تقدّر حاسبة بنيان الهرم تشطيب فيلا قائمة على العظم من ${FINISHING_RATES.commercial} إلى ${FINISHING_RATES.luxury} ريال للمتر المسطح حسب مستوى التشطيب. يتغير السعر النهائي وفق المواد ونطاق العمل. ${TAX_NOTE}`;
+const turnkeyAnswer = `يشمل سعر تسليم المفتاح العظم والتشطيب معًا. تتراوح تقديرات الحاسبة من ${TURNKEY_RATES.commercial} إلى ${TURNKEY_RATES.luxury} ريال للمتر المسطح، وتضاف تكلفة الحفر وأي أعمال خاصة بالمشروع.`;
+const exampleAnswer = `إذا كان مجموع مسطحات الأدوار 300 م²، يقدّر التشطيب القياسي وحده بنحو ${(300 * FINISHING_RATES.standard).toLocaleString("ar-SA")} ريال، على أساس ${FINISHING_RATES.standard} ريال للمتر. إذا كانت 300 م² مساحة الأرض، فاحسب أولًا مجموع المسطحات الفعلية للأدوار والملحق.`;
 
 function buildArticleJsonLd(): JsonLd {
   return {
@@ -69,17 +75,15 @@ function buildFaqJsonLd(): JsonLd {
         name: "كم تكلفة تشطيب فيلا بالرياض؟",
         acceptedAnswer: {
           "@type": "Answer",
-          text:
-            "تختلف تكلفة تشطيب الفيلا في الرياض حسب المساحة ومستوى التشطيب ونوعية المواد ونطاق الأعمال. لذلك لا يوجد رقم ثابت يصلح لجميع المشاريع.",
+          text: finishingAnswer,
         },
       },
       {
         "@type": "Question",
-        name: "هل 1200 إلى 1700 ريال للمتر يشمل البناء والتشطيب؟",
+        name: "هل يشمل سعر تسليم المفتاح البناء والتشطيب؟",
         acceptedAnswer: {
           "@type": "Answer",
-          text:
-            "يمكن استخدام هذا النطاق كتقدير تقريبي شائع في بعض المشاريع من الحفر حتى تسليم المفتاح، لكنه ليس سعرًا ثابتًا، لأن التكلفة النهائية تتغير حسب المواصفات والتصميم والمواد.",
+          text: turnkeyAnswer,
         },
       },
       {
@@ -87,8 +91,7 @@ function buildFaqJsonLd(): JsonLd {
         name: "كيف يمكن تقدير تكلفة فيلا 300 متر بشكل مبدئي؟",
         acceptedAnswer: {
           "@type": "Answer",
-          text:
-            "يتم ذلك عبر ضرب المساحة في نطاق سعري تقريبي مناسب لمستوى المشروع، ثم مراجعة البنود الفعلية مثل التشطيب والمواد والأعمال الخاصة للحصول على تصور أولي قبل عرض السعر التفصيلي.",
+          text: exampleAnswer,
         },
       },
       {
@@ -198,11 +201,14 @@ export default function VillaFinishingCostRiyadh() {
           <div className="mt-8 rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-6">
             <h2 className="text-xl font-bold">ملخص سريع</h2>
             <p className="mt-3 leading-relaxed opacity-90">
-              بشكل عام، يمكن النظر إلى نطاق تقريبي متداول في بعض المشاريع في
-              الرياض يتراوح بين <strong>1200 و1700 ريال للمتر المسطح تقريبًا</strong>{" "}
-              من الحفر حتى <strong>تسليم المفتاح</strong>، لكن هذا ليس سعرًا
-              ثابتًا، بل تقدير تقريبي يتغير حسب المواصفات، المواد، التصميم،
-              ومستوى التشطيب.
+              {finishingAnswer}
+            </p>
+            <p className="mt-3 leading-relaxed opacity-90">
+              إذا كنت ستبدأ من الأرض، استخدم{" "}
+              <Link to="/villa-construction-cost-calculator-riyadh/?service=turnkey" className="font-bold underline underline-offset-4">
+                حاسبة بناء الفيلا
+              </Link>{" "}
+              لتقدير تكلفة العظم أو تسليم المفتاح مع الحفر.
             </p>
           </div>
 
@@ -228,13 +234,10 @@ export default function VillaFinishingCostRiyadh() {
             النطاق التقريبي لتكلفة البناء والتشطيب في الرياض
           </h2>
           <p className="mt-4 leading-relaxed opacity-90">
-            في كثير من الحالات، يمكن استخدام نطاق تقريبي عام يساعد العميل على
-            تكوين صورة أولية، وهو أن تكلفة البناء والتشطيب قد تتراوح تقريبًا بين{" "}
-            <strong>1200 و1700 ريال للمتر المسطح</strong> في بعض المشاريع من
-            الحفر حتى تسليم المفتاح.
+            {turnkeyAnswer}
           </p>
           <p className="mt-4 leading-relaxed opacity-90">
-            هذا النطاق قد يشمل عادة عناصر أساسية مثل:
+            عند مراجعة عرض مقاولات كامل، تحقق من تكلفة كل بند وما يشمله الاتفاق.
           </p>
           <ul className="mt-4 list-disc pr-6 space-y-2 opacity-90">
             <li>أعمال الحفر والردم.</li>
@@ -246,53 +249,25 @@ export default function VillaFinishingCostRiyadh() {
             <li>بعض أعمال الأبواب والتشطيبات الداخلية الأساسية.</li>
           </ul>
           <p className="mt-4 leading-relaxed opacity-90">
-            لكن يجب فهم هذا الرقم على أنه <strong>مرجع تقريبي</strong> وليس عرض
-            سعر نهائي، لأن أي تغيير في التصميم أو المواد أو مستوى التشطيب قد
-            يرفع أو يخفض التكلفة بشكل واضح.
+            تبقى التقديرات <strong>مرجعًا أوليًا</strong>. يحدد عرض السعر النهائي المواد والكميات
+            والتصميم ونطاق التنفيذ لكل بند.
           </p>
 
           <h2 className="mt-12 text-2xl font-bold">
             مثال تقريبي: تكلفة فيلا 300 متر
           </h2>
           <p className="mt-4 leading-relaxed opacity-90">
-            لنفترض وجود مشروع <strong>فيلا بمساحة 300 متر مسطح</strong>. إذا تم
-            الاعتماد على نطاق تقريبي بين 1200 و1700 ريال للمتر، فإن الصورة
-            الأولية قد تكون كالتالي:
+            {exampleAnswer}
           </p>
 
-          <div className="mt-6 overflow-x-auto rounded-2xl border">
-            <table className="w-full text-sm">
-              <thead className="bg-muted/60">
-                <tr>
-                  <th className="p-4 text-right font-bold">الحالة</th>
-                  <th className="p-4 text-right font-bold">سعر المتر التقريبي</th>
-                  <th className="p-4 text-right font-bold">التكلفة التقديرية</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-t">
-                  <td className="p-4">الحد الأدنى التقريبي</td>
-                  <td className="p-4">1200 ريال</td>
-                  <td className="p-4">360,000 ريال تقريبًا</td>
-                </tr>
-                <tr className="border-t">
-                  <td className="p-4">مستوى متوسط تقريبي</td>
-                  <td className="p-4">1400 – 1600 ريال</td>
-                  <td className="p-4">420,000 – 480,000 ريال تقريبًا</td>
-                </tr>
-                <tr className="border-t">
-                  <td className="p-4">مستوى أعلى</td>
-                  <td className="p-4">1700 ريال أو أكثر</td>
-                  <td className="p-4">510,000 ريال تقريبًا أو أكثر</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <FinishingEstimateTable area={300} />
 
           <p className="mt-4 leading-relaxed opacity-90">
-            هذا المثال لا يُستخدم كعرض سعر نهائي، لكنه يعطي العميل تصورًا مبدئيًا
-            مفيدًا قبل الدخول في تفاصيل المشروع. والهدف من هذا النوع من
-            التقديرات هو بناء فهم أولي للسوق، وليس اعتماد رقم نهائي للتعاقد.
+            إذا كنت تقارن تكلفة التشطيب بعرض بناء كامل، راجع{" "}
+            <Link to="/engineering-insights/cost/villa-300m-construction-cost-riyadh/" className="font-bold underline underline-offset-4">
+              مثال تكلفة بناء فيلا على أرض مساحتها 300 م²
+            </Link>{" "}
+            لمقارنة العظم وتسليم المفتاح والحفر التقديري في الحالتين.
           </p>
 
           <h2 className="mt-12 text-2xl font-bold">
@@ -438,11 +413,8 @@ export default function VillaFinishingCostRiyadh() {
             أساسية تحدد التكلفة النهائية.
           </p>
           <p className="mt-4 leading-relaxed opacity-90">
-            ويمكن استخدام نطاق تقريبي شائع مثل{" "}
-            <strong>1200 إلى 1700 ريال للمتر المسطح</strong> كمرجع أولي في بعض
-            المشاريع من الحفر حتى تسليم المفتاح، لكن القرار الصحيح دائمًا يكون
-            ببناء تصور مبدئي أولًا، ثم الانتقال إلى دراسة تفصيلية للمشروع وعرض
-            سعر واضح البنود.
+            اطلب من المقاول فصل تكلفة التشطيب عن تكلفة العظم والحفر. وضّح مستوى المواد
+            والأعمال المنجزة مسبقًا حتى تتمكن من مقارنة عروض لنطاق واحد.
           </p>
 
           <div className="mt-10 rounded-xl border bg-gray-50 p-4 text-sm opacity-90">
@@ -482,33 +454,21 @@ export default function VillaFinishingCostRiyadh() {
                 <AccordionTrigger>
                   كم تكلفة تشطيب فيلا بالرياض؟
                 </AccordionTrigger>
-                <AccordionContent>
-                  تختلف تكلفة تشطيب الفيلا في الرياض حسب المساحة ومستوى التشطيب
-                  ونوعية المواد ونطاق الأعمال، لذلك لا يوجد رقم ثابت يصلح لجميع
-                  المشاريع.
-                </AccordionContent>
+                <AccordionContent>{finishingAnswer}</AccordionContent>
               </AccordionItem>
 
               <AccordionItem value="q2">
                 <AccordionTrigger>
-                  هل 1200 إلى 1700 ريال للمتر يشمل البناء والتشطيب؟
+                  هل يشمل سعر تسليم المفتاح البناء والتشطيب؟
                 </AccordionTrigger>
-                <AccordionContent>
-                  يمكن استخدام هذا النطاق كتقدير تقريبي شائع في بعض المشاريع من
-                  الحفر حتى تسليم المفتاح، لكنه ليس سعرًا ثابتًا، لأن التكلفة
-                  النهائية تتغير حسب المواصفات والتصميم والمواد.
-                </AccordionContent>
+                <AccordionContent>{turnkeyAnswer}</AccordionContent>
               </AccordionItem>
 
               <AccordionItem value="q3">
                 <AccordionTrigger>
                   كيف يمكن تقدير تكلفة فيلا 300 متر بشكل مبدئي؟
                 </AccordionTrigger>
-                <AccordionContent>
-                  يتم ذلك عبر ضرب المساحة في نطاق سعري تقريبي مناسب لمستوى
-                  المشروع، ثم مراجعة البنود الفعلية مثل التشطيب والمواد والأعمال
-                  الخاصة للحصول على تصور أولي قبل عرض السعر التفصيلي.
-                </AccordionContent>
+                <AccordionContent>{exampleAnswer}</AccordionContent>
               </AccordionItem>
 
               <AccordionItem value="q4">

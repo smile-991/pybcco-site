@@ -1,3 +1,4 @@
+import { trackContactSuccess } from "@/lib/projectQuote";
 import { useEffect, useRef, useState } from "react";
 import {
   Phone,
@@ -33,10 +34,7 @@ const ADDRESS_EN = "Al Washm St, Al Murabba, Riyadh 12345, Saudi Arabia";
 const ADDRESS_AR =
   "شارع الوشم، حي المربع، الرياض 12345، المملكة العربية السعودية";
 
-// رابط خريطة يعتمد على العنوان (بدل دبوس مختلف)
-const MAPS_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  ADDRESS_EN
-)}`;
+const MAPS_LINK = "https://maps.app.goo.gl/mQSMdPr2px1becUp8";
 
 // Embed يعتمد على query (آمن ويطابق العنوان)
 const MAPS_EMBED = `https://www.google.com/maps?q=${encodeURIComponent(
@@ -82,6 +80,7 @@ const serviceTypes = [
   "المقاولات العامة",
   "أعمال التشطيب",
   "بناء عظم",
+  "ترميم حمامات",
   "ترميم وصيانة",
   "الإشراف الهندسي",
   "أخرى",
@@ -127,10 +126,11 @@ export default function Contact() {
 
       const data = await res.json().catch(() => ({}));
 
-      if (!res.ok) {
+      if (!res.ok || data?.ok !== true) {
         throw new Error(data?.error || "فشل إرسال الرسالة. حاول مرة أخرى.");
       }
 
+      trackContactSuccess();
       toast.success("تم إرسال رسالتك بنجاح!", {
         description: "سنقوم بالتواصل معك في أقرب وقت ممكن.",
         icon: <CheckCircle2 className="w-5 h-5 text-green-500" />,
@@ -143,9 +143,9 @@ export default function Contact() {
         service: "",
         message: "",
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error("تعذّر إرسال الرسالة", {
-        description: err?.message || "تحقق من الاتصال وحاول مجدداً.",
+        description: err instanceof Error ? err.message : "تحقق من الاتصال وحاول مجدداً.",
       });
     } finally {
       setIsSubmitting(false);
@@ -282,7 +282,7 @@ export default function Contact() {
                 أرسل لنا رسالتك
               </h3>
 
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form data-clarity-mask="true" onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid sm:grid-cols-2 gap-5">
                   <div className="space-y-2">
                     <Label htmlFor="name" className="text-gray-700">

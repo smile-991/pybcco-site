@@ -51,13 +51,35 @@ export function quoteUrl(service?: Service, district = "", details = "") {
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
-// Record intent only. Customer notes, location and WhatsApp URL stay out of analytics.
-export function trackQuoteClick(service: Service | undefined, channel: "whatsapp" | "phone") {
-  const layer = (window as Window & { dataLayer?: Record<string, unknown>[] }).dataLayer;
-  layer?.push({
-    event: "project_quote_click",
+// Use the event command format understood by the site's existing Google tag.
+// Do not send customer text, phone, district, query string or the WhatsApp URL.
+type TagCommand = (command: string, event: string, parameters: Record<string, string>) => void;
+
+function sendEvent(name: string, params: Record<string, string>) {
+  const analytics = window as Window & {
+    dataLayer?: unknown[];
+    gtag?: TagCommand;
+  };
+  const data = { ...params, send_to: "G-GS48Y4TN1W", source_page: window.location.pathname };
+  if (typeof analytics.gtag === "function") {
+    analytics.gtag("event", name, data);
+  } else if (analytics.dataLayer) {
+    // GTM distinguishes the gtag arguments object from a plain array.
+    const command: TagCommand = function () {
+      // eslint-disable-next-line prefer-rest-params -- This is the Google tag command protocol.
+      analytics.dataLayer?.push(arguments);
+    };
+    command("event", name, data);
+  }
+}
+
+export function trackQuoteClick(service: Service | "decor" | undefined, channel: "whatsapp" | "phone") {
+  sendEvent("project_quote_click", {
     project_service: service ?? "general",
     contact_channel: channel,
-    source_page: window.location.pathname,
   });
+}
+
+export function trackContactSuccess() {
+  sendEvent("generate_lead", { contact_channel: "contact_form" });
 }

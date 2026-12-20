@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ArrowDown, ArrowLeft, BadgePercent, Calculator, ChevronLeft, MapPin, MessageCircle } from "lucide-react";
 import ProjectQuote from "@/components/ProjectQuote";
 import SeoHead from "@/components/SeoHead";
@@ -200,9 +201,9 @@ export default function OffersPage() {
             <div className="mt-5 flex flex-col items-center gap-x-6 gap-y-1 sm:flex-row sm:flex-wrap">
               <Button asChild className="h-12 w-full rounded-xl bg-gold text-base font-bold text-black hover:bg-gold-400 sm:w-auto sm:px-5">
                 {active ? (
-                  <a href="/create-account/?source=offers-3-discount">
+                  <Link to="/create-account/?source=offers-3-discount">
                     سجّل للاستفادة من الخصم <ArrowLeft aria-hidden="true" />
-                  </a>
+                  </Link>
                 ) : (
                   <a href="#project-quote">اطلب عرض سعر <ArrowDown aria-hidden="true" /></a>
                 )}

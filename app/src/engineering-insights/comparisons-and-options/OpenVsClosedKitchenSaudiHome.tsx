@@ -90,7 +90,7 @@ export default function OpenVsClosedKitchenSaudiHome() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              to="/villa-finishing-cost-calculator-riyadh"
+              to="/villa-finishing-price-riyadh/"
               className="inline-flex items-center justify-center rounded-2xl bg-[#f7b500] px-6 py-3 text-sm font-extrabold text-black transition hover:-translate-y-0.5 hover:shadow-lg"
             >
               احسب تكلفة التشطيب
@@ -139,7 +139,7 @@ export default function OpenVsClosedKitchenSaudiHome() {
             <p className="mt-3 text-sm leading-7 text-zinc-700">
               بعد فهم الفروقات، استخدم{" "}
               <Link
-                to="/villa-finishing-cost-calculator-riyadh"
+                to="/villa-finishing-price-riyadh/"
                 className="font-bold text-[#8a6500] underline underline-offset-4"
               >
                 حاسبة تكلفة التشطيب
@@ -176,7 +176,7 @@ export default function OpenVsClosedKitchenSaudiHome() {
                 يوم: طبخ، ترتيب، ضيافة، وروائح وحركة.
               </p>
               <Link
-                to="/villa-finishing-cost-calculator-riyadh"
+                to="/villa-finishing-price-riyadh/"
                 className="mt-5 inline-flex items-center justify-center rounded-2xl bg-[#f7b500] px-5 py-3 text-sm font-extrabold text-black"
               >
                 افتح الحاسبة
@@ -452,7 +452,7 @@ export default function OpenVsClosedKitchenSaudiHome() {
                   <p className="mt-3 text-sm leading-7 text-zinc-700">
                     استخدم{" "}
                     <Link
-                      to="/villa-finishing-cost-calculator-riyadh"
+                      to="/villa-finishing-price-riyadh/"
                       className="font-bold text-[#8a6500] underline underline-offset-4"
                     >
                       الحاسبة
@@ -482,7 +482,7 @@ export default function OpenVsClosedKitchenSaudiHome() {
                 الخصوصية الذي تريده. وإذا كنت تريد ربط هذا القرار بباقي بنود
                 التشطيب في مشروعك، ابدأ من{" "}
                 <Link
-                  to="/villa-finishing-cost-calculator-riyadh"
+                  to="/villa-finishing-price-riyadh/"
                   className="font-bold text-[#8a6500] underline underline-offset-4"
                 >
                   حاسبة تكلفة التشطيب في الرياض
@@ -596,7 +596,7 @@ export default function OpenVsClosedKitchenSaudiHome() {
             <p className="mt-3 text-base leading-8 text-zinc-700">
               ابدأ عبر{" "}
               <Link
-                to="/villa-finishing-cost-calculator-riyadh"
+                to="/villa-finishing-price-riyadh/"
                 className="font-bold text-[#8a6500] underline underline-offset-4"
               >
                 الحاسبة
@@ -625,7 +625,7 @@ export default function OpenVsClosedKitchenSaudiHome() {
 
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
-                to="/villa-finishing-cost-calculator-riyadh"
+                to="/villa-finishing-price-riyadh/"
                 className="inline-flex items-center justify-center rounded-2xl bg-[#f7b500] px-6 py-3 text-sm font-extrabold text-black transition hover:-translate-y-0.5 hover:shadow-lg"
               >
                 احسب تكلفة التشطيب الآن
