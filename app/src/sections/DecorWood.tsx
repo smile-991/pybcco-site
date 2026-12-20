@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import RenovationLinks from "@/components/RenovationLinks";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   CheckCircle2,
@@ -338,9 +339,10 @@ export default function DecorWood() {
 
   const closeLightbox = () => setLightboxOpen(false);
 
-  const prevImg = () =>
-    setLightboxIndex((i) => (i - 1 + lightboxImages.length) % lightboxImages.length);
-  const nextImg = () => setLightboxIndex((i) => (i + 1) % lightboxImages.length);
+  const prevImg = useCallback(() =>
+    setLightboxIndex((i) => (i - 1 + lightboxImages.length) % lightboxImages.length), [lightboxImages.length]);
+  const nextImg = useCallback(() =>
+    setLightboxIndex((i) => (i + 1) % lightboxImages.length), [lightboxImages.length]);
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -351,7 +353,7 @@ export default function DecorWood() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [lightboxOpen, lightboxImages.length]);
+  }, [lightboxOpen, nextImg, prevImg]);
 
   // ✅ Product Schema (ItemList)
   const productItemListJsonLd = useMemo(() => {
@@ -744,6 +746,7 @@ export default function DecorWood() {
     </div>
   </details>
 </section>
+          <RenovationLinks />
           {/* FAQ */}
           <section className="mt-14">
             <h2 className="text-2xl font-extrabold text-gray-900">أسئلة شائعة عن بديل الخشب</h2>

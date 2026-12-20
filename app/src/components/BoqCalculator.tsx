@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useLayoutEffect, useMemo, useState } from "react";
 import { BOQ_UNIFIED, type BoqItem } from "@/data/boqUnified";
 import { Button } from "@/components/ui/button";
 
@@ -9,8 +9,6 @@ const LEVEL_FACTOR: Record<Level, number> = {
   standard: 1.0, // baseline
   luxury: 1.15, // +15%
 };
-
-const WA_NUMBER = "966550604837"; // رقم واتساب (بدون +)
 
 function formatSAR(value: number) {
   return new Intl.NumberFormat("ar-SA", { maximumFractionDigits: 0 }).format(
@@ -31,12 +29,16 @@ function groupByCategory(items: BoqItem[]) {
   }));
 }
 
-type CartLine = {
-  name: string;
-  unit: string;
-  qty: number;
-  basePrice: number;
-};
+function itemKey(item: BoqItem) {
+  return `${item.category}|${item.name}`;
+}
+
+function cleanQuantity(value: string) {
+  return value
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
+    .replace("٫", ".")
+    .replace(/[^\d.]/g, "");
+}
 
 export type SavedBoqItem = {
   title: string;
@@ -45,7 +47,7 @@ export type SavedBoqItem = {
   total: number;
 };
 
-export default function BoqCalculator({
+function BoqCalculator({
   level,
   onTotalChange,
   onItemsChange,
@@ -57,10 +59,7 @@ export default function BoqCalculator({
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("الكل");
   const [qtyByKey, setQtyByKey] = useState<Record<string, string>>({});
-  const [cart, setCart] = useState<Record<string, CartLine>>({});
   const [showSummary, setShowSummary] = useState(false);
-
-  const timersRef = useRef<Record<string, number>>({});
 
   const factor = LEVEL_FACTOR[level];
 
@@ -81,72 +80,27 @@ export default function BoqCalculator({
     return base.filter((x) => (x.name || "").toLowerCase().includes(q));
   }, [activeCategory, query]);
 
-  const rows = useMemo(() => filtered, [filtered]);
-
-  const calcPreviewAmount = (item: BoqItem, qty: number) =>
-    qty * item.basePrice * factor;
-
-  const calcLineAmount = (line: CartLine) => line.qty * line.basePrice * factor;
-
-  const cartCount = useMemo(() => Object.keys(cart).length, [cart]);
-
-  const cartTotal = useMemo(() => {
-    return Object.values(cart).reduce((sum, x) => sum + calcLineAmount(x), 0);
-  }, [cart, factor]);
-
+  // Always price the entire selection, including rows hidden by the current filter.
   const savedItems = useMemo<SavedBoqItem[]>(() => {
-    return Object.values(cart)
-      .map((x) => ({
-        title: x.name,
-        quantity: x.qty,
-        unit: x.unit,
-        total: calcLineAmount(x),
-      }))
-      .filter((x) => x.title && x.quantity > 0 && x.total > 0)
-      .sort((a, b) => a.title.localeCompare(b.title, "ar"));
-  }, [cart, factor]);
+    const items: SavedBoqItem[] = [];
+    for (const item of BOQ_UNIFIED) {
+      const quantity = Number(qtyByKey[itemKey(item)]);
+      const total = quantity * item.basePrice * factor;
+      if (quantity > 0 && total > 0 && Number.isFinite(total)) {
+        items.push({ title: item.name, quantity, unit: item.unit, total });
+      }
+    }
+    return items.sort((a, b) => a.title.localeCompare(b.title, "ar"));
+  }, [qtyByKey, factor]);
 
-  useEffect(() => {
+  const cartCount = savedItems.length;
+  const cartTotal = savedItems.reduce((sum, item) => sum + item.total, 0);
+
+  // Publish both values before the browser can display a stale WhatsApp link.
+  useLayoutEffect(() => {
     onTotalChange(cartTotal);
-  }, [cartTotal, onTotalChange]);
-
-  useEffect(() => {
     onItemsChange?.(savedItems);
-  }, [savedItems, onItemsChange]);
-
-  useEffect(() => {
-    return () => {
-      Object.values(timersRef.current).forEach((t) => window.clearTimeout(t));
-      timersRef.current = {};
-    };
-  }, []);
-
-  const buildWhatsAppText = () => {
-    const levelText =
-      level === "commercial" ? "تجاري" : level === "standard" ? "قياسي" : "فاخر";
-
-    const lines = savedItems.map(
-      (x) =>
-        `- ${x.title} | الكمية: ${x.quantity} ${x.unit} | الإجمالي: ${formatSAR(
-          x.total
-        )} ريال`
-    );
-
-    return [
-      "عرض سعر تقديري – بنيان الهرم للمقاولات (PYBCCO)",
-      `المستوى: ${levelText}`,
-      "",
-      "البنود المختارة:",
-      ...(lines.length ? lines : ["(لا يوجد بنود)"]),
-      "",
-      `إجمالي البنود: ${formatSAR(cartTotal)} ريال`,
-    ].join("\n");
-  };
-
-  const waLink = useMemo(() => {
-    const text = encodeURIComponent(buildWhatsAppText());
-    return `https://wa.me/${WA_NUMBER}?text=${text}`;
-  }, [savedItems, cartTotal, level]);
+  }, [cartTotal, savedItems, onTotalChange, onItemsChange]);
 
   return (
     <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-5">
@@ -179,7 +133,7 @@ export default function BoqCalculator({
             className="w-full rounded-lg bg-black/40 border border-white/10 px-4 py-3 outline-none focus:border-white/30"
           />
           <div className="mt-2 text-xs text-white/50">
-            {filtered.length} بند مطابق • عرض {rows.length} بند
+            عدد البنود المطابقة: {filtered.length}
           </div>
         </div>
       </div>
@@ -191,11 +145,11 @@ export default function BoqCalculator({
           <div className="col-span-3">الكمية</div>
         </div>
 
-        {rows.map((it) => {
-          const key = `${it.category}|${it.name}`;
+        {filtered.map((it) => {
+          const key = itemKey(it);
           const qtyStr = qtyByKey[key] ?? "";
           const qty = Number(qtyStr) || 0;
-          const amountPreview = qty > 0 ? calcPreviewAmount(it, qty) : 0;
+          const amountPreview = qty > 0 ? qty * it.basePrice * factor : 0;
 
           return (
             <div
@@ -209,39 +163,16 @@ export default function BoqCalculator({
                 <input
                   value={qtyStr}
                   onChange={(e) => {
-                    const clean = e.target.value.replace(/[^\d.]/g, "");
-                    setQtyByKey((s) => ({ ...s, [key]: clean }));
-
-                    const prevTimer = timersRef.current[key];
-                    if (prevTimer) window.clearTimeout(prevTimer);
-
-                    timersRef.current[key] = window.setTimeout(() => {
-                      const q = Number(clean) || 0;
-
-                      setCart((prev) => {
-                        const next = { ...prev };
-
-                        if (q <= 0) {
-                          delete next[key];
-                        } else {
-                          next[key] = {
-                            name: it.name,
-                            unit: it.unit,
-                            qty: q,
-                            basePrice: it.basePrice,
-                          };
-                        }
-
-                        return next;
-                      });
-                    }, 500);
+                    const clean = cleanQuantity(e.target.value);
+                    setQtyByKey((previous) => ({ ...previous, [key]: clean }));
                   }}
+                  aria-label={`كمية ${it.name}`}
                   inputMode="decimal"
                   placeholder="0"
                   className="w-full rounded-lg bg-black/40 border border-white/10 px-3 py-2 outline-none focus:border-white/30"
                 />
 
-                {amountPreview > 0 && (
+                {Number.isFinite(amountPreview) && amountPreview > 0 && (
                   <div className="mt-1 text-xs text-white/60">
                     تقديري لهذا البند:{" "}
                     <span className="text-gold font-bold">
@@ -273,11 +204,8 @@ export default function BoqCalculator({
           variant="secondary"
           className="bg-white/10 border border-white/15 text-white hover:bg-white/15"
           onClick={() => {
-            setCart({});
             setQtyByKey({});
             setShowSummary(false);
-            onTotalChange(0);
-            onItemsChange?.([]);
           }}
         >
           تصفير البنود
@@ -287,18 +215,7 @@ export default function BoqCalculator({
       {showSummary &&
         (cartCount > 0 ? (
           <div className="mt-4 rounded-2xl border border-white/10 bg-black/30 p-4">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-              <div className="text-lg font-bold">ملخص البنود المضافة</div>
-
-              <a
-                href={waLink}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/10 px-4 py-2 text-sm hover:bg-white/15"
-              >
-                إرسال الملخص عبر واتساب
-              </a>
-            </div>
+            <div className="text-lg font-bold">ملخص البنود المضافة</div>
 
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-sm">
@@ -349,3 +266,5 @@ export default function BoqCalculator({
     </div>
   );
 }
+
+export default memo(BoqCalculator);

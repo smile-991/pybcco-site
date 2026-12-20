@@ -1,4 +1,5 @@
 import {
+  type LucideIcon,
   Phone,
   Mail,
   MapPin,
@@ -28,8 +29,8 @@ const MAPS_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURICo
 // ===== روابط الهوم =====
 const quickLinks = [
   { name: "الرئيسية", href: "#hero" },
-  { name: "العروض", href: "/offers" },
-  { name: "من نحن", href: "#about" },
+  { name: "العروض", href: "/offers/" },
+  { name: "اطلب عرض سعر", href: "/#project-quote" },
   { name: "خدماتنا", href: "#services" },
   { name: "معرض الأعمال", href: "/projects" },
 { name: "خريطة المشاريع", href: "/projects-in-riyadh" },
@@ -39,12 +40,13 @@ const quickLinks = [
 ];
 
 const services = [
-  "المقاولات العامة",
-  "أعمال التشطيب",
-  "هياكل الحديد",
-  "أعمدة الإنارة",
-  "الإشراف الهندسي",
-  "ورش النجارة",
+  ["المقاولات العامة", "/construction-company-riyadh/"],
+  ["بناء عظم", "/villa-bone-construction-riyadh/"],
+  ["تشطيب الفلل", "/villa-finishing-riyadh/"],
+  ["تشطيب الشقق", "/apartment-finishing-riyadh/"],
+  ["ترميم المنازل", "/home-renovation-company-riyadh/"],
+  ["ترميم الحمامات", "/bathroom-renovation-riyadh/"],
+  ["متجر الديكور", "/decor/"],
 ];
 
 const socialLinks = [
@@ -82,7 +84,7 @@ function ContactRow({
   href,
   ltrValue,
 }: {
-  icon: any;
+  icon: LucideIcon;
   label: string;
   value: string;
   href?: string;
@@ -131,30 +133,6 @@ export default function Footer() {
   // ===== Scroll Top =====
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
-  // ===== التنقل الذكي مثل Navbar =====
-  const goTo = (href: string) => {
-  // ✅ روابط داخل الصفحة
-  if (href.startsWith("#")) {
-    if (window.location.pathname === "/") {
-      const el = document.querySelector(href);
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    } else {
-      // ✅ لما تكون بصفحة ثانية وروابطك تبع الهوم
-      window.location.href = `/${href}`; // => "/#services" مثلاً
-    }
-    return;
-  }
-
-  // ✅ روابط صفحات (Routes) مثل /engineering-insights
-  if (href.startsWith("/")) {
-    window.location.href = href; // أو Link (بس هذا حل مضمون)
-    return;
-  }
-
-  // ✅ احتياط لأي شيء غريب
-  window.location.href = href;
-};
-
   return (
     <footer
       className="bg-dark text-white relative overflow-hidden text-right"
@@ -173,7 +151,7 @@ export default function Footer() {
         />
       </div>
 
-      <div className="container-custom relative z-10 py-16">
+      <div className="container-custom relative z-10 px-5 py-16">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Company */}
           <div>
@@ -220,11 +198,7 @@ export default function Footer() {
               {quickLinks.map((link, i) => (
                 <li key={i}>
                   <a
-                    href={link.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      goTo(link.href);
-                    }}
+                    href={link.href.startsWith("#") ? "/" + link.href : link.href}
                     className="text-white/70 hover:text-gold transition-colors"
                   >
                     {link.name}
@@ -238,18 +212,9 @@ export default function Footer() {
           <div>
             <h4 className="font-bold text-lg mb-6 text-gold">خدماتنا</h4>
             <ul className="space-y-3">
-              {services.map((s, i) => (
-                <li key={i}>
-                  <a
-                    href="#services"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      goTo("#services");
-                    }}
-                    className="text-white/70 hover:text-gold transition-colors"
-                  >
-                    {s}
-                  </a>
+              {services.map(([name, href]) => (
+                <li key={href}>
+                  <Link to={href} className="text-white/70 hover:text-gold transition-colors">{name}</Link>
                 </li>
               ))}
             </ul>
@@ -337,7 +302,7 @@ export default function Footer() {
   size="icon"
   aria-label="العودة إلى أعلى الصفحة"
   title="العودة إلى أعلى الصفحة"
-  className="fixed bottom-24 right-4 md:bottom-6 md:right-6 w-12 h-12 bg-gold hover:bg-gold/90 text-black rounded-full shadow-lg z-40"
+  className="relative mx-auto mb-8 flex lg:mb-6 w-12 h-12 bg-gold hover:bg-gold/90 text-black rounded-full shadow-lg z-40"
 >
   <ArrowUp className="w-6 h-6" />
 </Button>

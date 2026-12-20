@@ -9,14 +9,14 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-type JsonLd = Record<string, any>;
+type JsonLd = Record<string, unknown>;
 
 const SITE_URL = "https://pybcco.com";
 const CANONICAL =
   "https://pybcco.com/engineering-insights/cost/villa-construction-cost-riyadh";
 
 const DATE_PUBLISHED = "2026-03-06";
-const DATE_MODIFIED = "2026-03-06";
+const DATE_MODIFIED = "2026-12-20";
 
 function buildArticleJsonLd(): JsonLd {
   return {
@@ -163,132 +163,40 @@ export default function VillaConstructionCostRiyadh() {
         jsonLd={jsonLd}
       />
 
-      <main dir="rtl" className="py-16">
-        <div className="fixed left-4 top-1/2 z-40 hidden w-[300px] -translate-y-1/2 xl:block">
-          <div className="overflow-hidden rounded-3xl border border-yellow-500/30 bg-neutral-950 text-white shadow-2xl">
-            <div className="bg-gradient-to-r from-yellow-500/20 via-yellow-400/10 to-transparent px-5 py-4">
-              <p className="text-xs font-semibold tracking-wide text-yellow-400">
-                عرض إضافي لزوار هذه الصفحة
-              </p>
-              <h2 className="mt-2 text-xl font-extrabold leading-snug">
-                احصل على خصم 3% و ضمان 6 أشهر إضافية
-              </h2>
-              <p className="mt-2 text-sm leading-7 text-white/90">
-                في حال سجلت في الموقع{" "}
-                <span className="font-bold text-yellow-400">
-                  (جرب الحاسبة التفاعلية و احسب مشروعك بنفسك)
-                </span>
-              </p>
-            </div>
-
-            <div className="px-5 pb-5 pt-2">
-              <p className="text-sm leading-7 text-white/75">
-                ابدأ بتقدير مبدئي سريع، ثم سجّل بياناتك لتحصل على المزايا الإضافية
-                عند المتابعة.
-              </p>
-
-              <div className="mt-4 grid gap-3">
-                <Button
-                  asChild
-                  className="h-12 rounded-2xl bg-yellow-500 font-bold text-black hover:bg-yellow-400"
-                >
-                  <Link to="/villa-construction-cost-calculator-riyadh">
-                    افتح الحاسبة التفاعلية
-                  </Link>
-                </Button>
-
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-12 rounded-2xl border-yellow-500/40 bg-white/5 text-white hover:bg-white/10 hover:text-white"
-                >
-                  <Link to="/create-account">سجل في الموقع</Link>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="fixed inset-x-3 bottom-3 z-40 xl:hidden">
-          <div className="rounded-2xl border border-yellow-500/30 bg-neutral-950/95 p-3 text-white shadow-2xl backdrop-blur">
-            <p className="text-sm font-bold leading-6">
-              احصل على خصم 3% و ضمان 6 أشهر إضافية{" "}
-              <span className="text-yellow-400">
-                (جرب الحاسبة التفاعلية و احسب مشروعك بنفسك)
-              </span>
-            </p>
-
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <Button
-                asChild
-                className="h-12 w-full rounded-xl bg-yellow-500 font-bold text-black hover:bg-yellow-400"
-              >
-                <Link to="/villa-construction-cost-calculator-riyadh">
-                  افتح الحاسبة
-                </Link>
-              </Button>
-
-              <Button
-                asChild
-                variant="outline"
-                className="h-12 w-full rounded-xl border-yellow-500/40 bg-white/5 text-white hover:bg-white/10 hover:text-white"
-              >
-                <Link to="/create-account">سجل الآن</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        <div className="container mx-auto px-4 xl:pl-[340px]">
-          <article className="max-w-4xl">
+      <main dir="rtl" className="pb-16 pt-24">
+        <div className="mx-auto max-w-4xl px-4">
+          <article>
             <div className="inline-flex items-center rounded-full border border-yellow-500/30 bg-yellow-500/10 px-4 py-1.5 text-sm font-medium">
               تقرير ضمن قسم التكلفة والتسعير
             </div>
 
-            <h1 className="mt-5 text-3xl md:text-4xl font-bold leading-tight">
+            <h1 className="mt-5 text-3xl font-bold leading-tight md:text-4xl">
               تكلفة بناء فيلا بالرياض
             </h1>
 
-            <p className="mt-3 text-lg opacity-80 leading-relaxed">
-              كيف تُحسب التكلفة فعلًا؟ وما الفرق بين التقدير الأولي والميزانية
-              النهائية؟
+            <p className="mt-4 text-lg leading-8 text-zinc-700">
+              ابدأ بجمع مسطحات الأدوار والملحق من المخطط. ثم حدّد نطاق العقد، من تنفيذ العظم وحده إلى تسليم المفتاح.
+              مساحة الأرض وحدها لا تكفي لتقدير أعمال البناء.
             </p>
 
-            <p className="mt-8 leading-relaxed opacity-90">
-              من أكثر الأسئلة تكرارًا عند التفكير في مشروع سكني جديد هو:
-              <strong> كم تكلفة بناء فيلا بالرياض؟</strong> وهذا سؤال طبيعي جدًا،
-              لأن قرار البناء يرتبط مباشرة بالقدرة المالية، وبوضوح الصورة من
-              البداية. لكن المشكلة أن كثيرًا من الناس يبحثون عن رقم سريع ونهائي،
-              بينما الواقع أن <strong>تكلفة بناء الفيلا ليست رقمًا ثابتًا</strong>
-              ، بل نتيجة مجموعة كبيرة من العوامل المرتبطة بالمساحة، والتصميم،
-              والمواصفات، وطريقة التنفيذ، ومستوى التشطيب المطلوب.
-            </p>
-
-            <p className="mt-4 leading-relaxed opacity-90">
-              لذلك من الأفضل دائمًا أن يبدأ العميل بفهم{" "}
-              <strong>منطق التسعير</strong>، لا بمطاردة رقم واحد. فعندما تفهم
-              الفرق بين العظم، والتشطيب، وتسليم المفتاح، وتفهم ما الذي يدخل في كل
-              مرحلة، تصبح قدرتك على قراءة السوق ومقارنة العروض واتخاذ القرار أفضل
-              بكثير.
-            </p>
-
-            <p className="mt-4 leading-relaxed opacity-90">
-              في هذا التقرير سنشرح كيف يتم تقدير تكلفة بناء الفيلا في الرياض بشكل
-              عملي، وما العوامل التي تغيّر السعر، وما الأخطاء التي تؤدي إلى
-              انحراف الميزانية، وكيف يمكن بناء تصور أولي منطقي قبل طلب عرض السعر
-              التفصيلي.
-            </p>
-
-            <div className="mt-8 rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-6">
-              <h2 className="text-xl font-bold">الخلاصة السريعة</h2>
-              <p className="mt-3 leading-relaxed opacity-90">
-                <strong>تكلفة بناء فيلا بالرياض</strong> تعتمد على المساحة، شكل
-                التصميم، عدد الأدوار، نوع التربة، نطاق الأعمال، مستوى المواد،
-                ومستوى التشطيب. لذلك لا يوجد رقم واحد ينطبق على الجميع، والأفضل
-                دائمًا التعامل مع التكلفة كنطاق تقديري مبدئي قبل الانتقال إلى عرض
-                سعر تفصيلي واضح البنود.
+            <section className="mt-8 rounded-3xl bg-neutral-950 p-6 text-white sm:p-8">
+              <h2 className="text-xl font-extrabold text-yellow-400">هل لديك مخطط للفيلا؟</h2>
+              <p className="mt-3 leading-8 text-white/85">
+                أرسل المخططات مع اسم الحي وعدد الأدوار لتسعير التنفيذ. إذا كنت في مرحلة التخطيط،
+                يمكنك تقدير تكلفة العظم أو التشطيب أو تسليم المفتاح بالحاسبة.
               </p>
-            </div>
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <Button asChild className="h-12 rounded-xl bg-yellow-500 font-bold text-black hover:bg-yellow-400">
+                  <Link to="/construction-company-riyadh/#project-quote">اطلب عرض سعر للبناء</Link>
+                </Button>
+                <Button asChild variant="outline" className="h-12 rounded-xl border-white/30 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+                  <Link to="/villa-construction-cost-calculator-riyadh/">احسب التكلفة المبدئية</Link>
+                </Button>
+              </div>
+              <Link to="/create-account/" className="mt-5 inline-block text-sm text-yellow-400 underline underline-offset-4">
+                تعرّف على مزايا التسجيل وشروطها
+              </Link>
+            </section>
 
             <h2 className="mt-12 text-2xl font-bold">
               ما المقصود فعلًا بـ “تكلفة بناء فيلا”؟

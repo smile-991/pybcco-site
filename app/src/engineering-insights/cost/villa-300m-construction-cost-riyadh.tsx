@@ -1,3 +1,4 @@
+import { phone, trackQuoteClick } from "@/lib/projectQuote";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -32,7 +33,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-type JsonLd = Record<string, any>;
+type JsonLd = Record<string, unknown>;
 type ScenarioKey = "built" | "land";
 type FinishLevel = "commercial" | "standard" | "luxury";
 
@@ -52,14 +53,14 @@ type Scenario = {
 const SITE_URL = "https://pybcco.com";
 const CANONICAL =
   "https://pybcco.com/engineering-insights/cost/villa-300m-construction-cost-riyadh";
-const CALCULATOR_URL = "/villa-construction-cost-calculator-riyadh";
+const CALCULATOR_URL = "/villa-construction-cost-calculator-riyadh/";
 const PROJECTS_MAP_URL = "/projects-in-riyadh";
 const PROJECTS_GALLERY_URL = "/projects";
-const COMPANY_URL = "/construction-company-riyadh";
+const COMPANY_URL = "/construction-company-riyadh/";
 const HERO_IMAGE = "/projects/concrete/concrete-14.webp";
 
 const DATE_PUBLISHED = "2026-03-06";
-const DATE_MODIFIED = "2026-07-11";
+const DATE_MODIFIED = "2026-12-20";
 const VIDEO_UPLOAD_DATE = "2026-03-14T12:00:00+03:00";
 const VIDEO_DURATION = "PT29S";
 const YOUTUBE_VIDEO_ID = "re44BUTtHUk";
@@ -159,9 +160,9 @@ const SCENARIOS: Record<ScenarioKey, Scenario> = {
 };
 
 const WHATSAPP_TEXT = encodeURIComponent(
-  "السلام عليكم، اطلعت على صفحة تكلفة بناء فيلا 300 متر في موقع PYBCCO وأرغب في استفسار وتسعير مبدئي لمشروعي."
+  "السلام عليكم، اطلعت على دليل تكلفة فيلا 300 متر وأرغب في عرض سعر لتنفيذ فيلا بالرياض وفق مخططي."
 );
-const WHATSAPP_URL = `https://wa.me/966550604837?text=${WHATSAPP_TEXT}`;
+const WHATSAPP_URL = `https://wa.me/${phone}?text=${WHATSAPP_TEXT}`;
 
 function buildArticleJsonLd(): JsonLd {
   return {
@@ -368,6 +369,9 @@ function ResourceCard({
 export default function Villa300mConstructionCostRiyadh() {
   const [scenarioKey, setScenarioKey] = useState<ScenarioKey>("built");
   const scenario = SCENARIOS[scenarioKey];
+  const scenarioQuoteUrl = `https://wa.me/${phone}?text=${encodeURIComponent(
+    `السلام عليكم، أحتاج عرض سعر لبناء فيلا في الرياض. اطلعت على مثال «${scenario.title}» في موقعكم، وأرغب في تسعير التنفيذ حسب مخططات مشروعي.`
+  )}`;
 
   const jsonLd = useMemo(
     () => [
@@ -416,7 +420,7 @@ export default function Villa300mConstructionCostRiyadh() {
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-400/10 px-4 py-2 text-sm font-bold text-amber-200 backdrop-blur">
                     <CalendarDays className="h-4 w-4" />
-                    محدّث في يوليو 2026
+                    التقديرات المنشورة في يوليو 2026
                   </span>
                   <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-white/80 backdrop-blur">
                     <BadgeCheck className="h-4 w-4 text-amber-300" />
@@ -429,25 +433,25 @@ export default function Villa300mConstructionCostRiyadh() {
                 </h1>
 
                 <p className="mt-6 max-w-3xl text-lg leading-9 text-white/78 md:text-xl">
-                  الجواب لا يبدأ برقم واحد، بل بسؤال حاسم: هل الـ300 متر هي مساحة الأرض أم إجمالي المسطحات؟ هنا تجد الحالتين بالأرقام، مع مثال حساب واضح وروابط مباشرة للحاسبة والمشاريع والتسعير.
+                  هل الـ300 متر هي مساحة الأرض أم مجموع مسطحات الأدوار؟ قارن تكلفة العظم والتشطيب وتسليم المفتاح في الحالتين، ثم اطلب تسعير التنفيذ حسب مخططك.
                 </p>
 
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <Button asChild size="lg" className="h-13 rounded-2xl bg-amber-500 px-6 font-bold text-slate-950 hover:bg-amber-400">
+                  <Button asChild size="lg" className="h-12 rounded-2xl bg-amber-500 px-6 font-bold text-slate-950 hover:bg-amber-400">
                     <Link to={CALCULATOR_URL}>
                       <Calculator className="ml-2 h-5 w-5" />
                       احسب مشروعك الآن
                     </Link>
                   </Button>
 
-                  <Button asChild size="lg" variant="outline" className="h-13 rounded-2xl border-white/30 bg-white/5 px-6 font-bold text-white hover:bg-white hover:text-slate-950">
-                    <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                  <Button asChild size="lg" variant="outline" className="h-12 rounded-2xl border-white/30 bg-white/5 px-6 font-bold text-white hover:bg-white hover:text-slate-950">
+                    <a href={WHATSAPP_URL} onClick={() => trackQuoteClick("construction", "whatsapp")} target="_blank" rel="noopener noreferrer">
                       <MessageCircle className="ml-2 h-5 w-5" />
-                      استفسار وتسعير واتساب
+                      اطلب عرض سعر للبناء
                     </a>
                   </Button>
 
-                  <Button asChild size="lg" variant="ghost" className="h-13 rounded-2xl px-5 font-bold text-white hover:bg-white/10 hover:text-amber-200">
+                  <Button asChild size="lg" variant="ghost" className="h-12 rounded-2xl px-5 font-bold text-white hover:bg-white/10 hover:text-amber-200">
                     <Link to={PROJECTS_MAP_URL}>
                       <MapPinned className="ml-2 h-5 w-5" />
                       خريطة مشاريعنا
@@ -497,7 +501,7 @@ export default function Villa300mConstructionCostRiyadh() {
                   </span>
                   <h2 className="mt-2 text-2xl font-black md:text-3xl">الأرقام تتغير جذريًا حسب نوع المساحة</h2>
                   <p className="mt-3 max-w-3xl leading-8 text-slate-600">
-                    اختر السيناريو الأقرب لحالتك، وستتغير الجداول والمثال الحسابي مباشرة.
+                    اختر نوع المساحة لتتغير تقديرات الجدول. يوضح المثال التفصيلي أسفل الجدول حالة الأرض فقط.
                   </p>
                 </div>
 
@@ -506,6 +510,7 @@ export default function Villa300mConstructionCostRiyadh() {
                     <button
                       key={key}
                       type="button"
+                      aria-pressed={scenarioKey === key}
                       onClick={() => setScenarioKey(key)}
                       className={`rounded-xl px-4 py-3 text-sm font-bold transition md:px-6 ${
                         scenarioKey === key
@@ -535,7 +540,7 @@ export default function Villa300mConstructionCostRiyadh() {
 
                   <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4">
                     <p className="text-sm text-white/55">المسطحات المستخدمة في الحساب</p>
-                    <p className="mt-1 text-3xl font-black text-amber-300">{formatSAR(scenario.mainArea)} م²</p>
+                    <p className="mt-1 text-3xl font-black text-amber-300">{scenario.mainArea.toLocaleString("ar-SA")} م²</p>
                   </div>
 
                   <ul className="mt-5 space-y-3 text-sm text-white/70">
@@ -622,11 +627,19 @@ export default function Villa300mConstructionCostRiyadh() {
                 <div className="flex gap-3">
                   <Info className="mt-1 h-5 w-5 shrink-0 text-amber-700" />
                   <p className="text-sm leading-7 text-amber-950/75">
-                    الأرقام مبنية على أسعار الحاسبة الحالية: العظم 550 ريال/م²، والتشطيب 700–1,300 ريال/م²، وتسليم المفتاح 1,250–1,850 ريال/م². النتيجة ليست عرض سعر نهائيًا.
+                    الأرقام مبنية على أسعار الحاسبة الحالية: العظم 550 ريال/م²، والتشطيب من 700 إلى 1,300 ريال/م²، وتسليم المفتاح من 1,250 إلى 1,850 ريال/م². النتيجة ليست عرض سعر نهائيًا.
                   </p>
                 </div>
-                <Button asChild className="shrink-0 rounded-xl bg-slate-950 font-bold hover:bg-slate-800">
-                  <Link to={CALCULATOR_URL}>خصص الحساب لمشروعك</Link>
+                <Button asChild className="h-12 shrink-0 rounded-xl bg-slate-950 font-bold text-white hover:bg-slate-800">
+                  <a
+                    href={scenarioQuoteUrl}
+                    onClick={() => trackQuoteClick("construction", "whatsapp")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageCircle aria-hidden="true" />
+                    اطلب تسعير التنفيذ
+                  </a>
                 </Button>
               </div>
             </div>
@@ -699,7 +712,7 @@ export default function Villa300mConstructionCostRiyadh() {
                     </Link>
                   </Button>
                   <Button asChild variant="outline" className="rounded-2xl font-bold">
-                    <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                    <a href={WHATSAPP_URL} onClick={() => trackQuoteClick("construction", "whatsapp")} target="_blank" rel="noopener noreferrer">
                       <MessageCircle className="ml-2 h-5 w-5" />
                       راجع التقدير معنا
                     </a>
@@ -773,7 +786,7 @@ export default function Villa300mConstructionCostRiyadh() {
                       <span className="text-sm font-bold text-amber-700">شاهد التنفيذ</span>
                       <h2 className="mt-2 text-2xl font-black">المراحل الحقيقية أهم من الرقم وحده</h2>
                       <p className="mt-3 leading-8 text-slate-600">
-                        هذا الفيديو يعرض جانبًا من التنفيذ قبل العمل وأثناءه وبعده. وضعناه بعد الأرقام حتى يبقى جواب التكلفة أولًا، ثم يأتي دليل التنفيذ والثقة.
+                        شاهد مراحل العمل في إحدى الفلل بالرياض، من حالة الموقع قبل التشطيب حتى النتيجة النهائية.
                       </p>
                     </div>
                     <div className="mx-auto aspect-[9/16] w-full max-w-sm overflow-hidden bg-slate-950">
@@ -796,7 +809,7 @@ export default function Villa300mConstructionCostRiyadh() {
                       <div className="w-fit rounded-2xl bg-amber-400/15 p-3 text-amber-300">
                         <MapPinned className="h-8 w-8" />
                       </div>
-                      <h2 className="mt-5 text-3xl font-black">لا تعتمد على الكلام فقط؛ شاهد مواقع المشاريع</h2>
+                      <h2 className="mt-5 text-3xl font-black">مشاريعنا في أحياء الرياض</h2>
                       <p className="mt-4 leading-8 text-white/68">
                         استعرض خريطة مشاريع PYBCCO داخل أحياء الرياض، ونماذج من أعمال العظم والتشطيب والترميم والمشاريع التجارية.
                       </p>
@@ -934,7 +947,7 @@ export default function Villa300mConstructionCostRiyadh() {
                   </div>
                   <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
                     <Button asChild size="lg" className="rounded-2xl bg-slate-950 px-7 font-bold text-white hover:bg-slate-800">
-                      <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                      <a href={WHATSAPP_URL} onClick={() => trackQuoteClick("construction", "whatsapp")} target="_blank" rel="noopener noreferrer">
                         <MessageCircle className="ml-2 h-5 w-5" />
                         تواصل واتساب الآن
                       </a>
@@ -981,7 +994,7 @@ export default function Villa300mConstructionCostRiyadh() {
                     <Link to={CALCULATOR_URL}>افتح الحاسبة</Link>
                   </Button>
                   <Button asChild variant="outline" className="mt-3 w-full rounded-xl border-white/20 bg-white/5 font-bold text-white hover:bg-white hover:text-slate-950">
-                    <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">واتساب مباشر</a>
+                    <a href={WHATSAPP_URL} onClick={() => trackQuoteClick("construction", "whatsapp")} target="_blank" rel="noopener noreferrer">واتساب مباشر</a>
                   </Button>
                 </div>
               </div>

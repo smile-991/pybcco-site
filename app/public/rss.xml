@@ -3,18 +3,26 @@
   <channel>
 
     <title>PYBCCO Construction Insights</title>
-    <link>https://pybcco.com</link>
+    <link>https://pybcco.com/</link>
     <description>
       Construction, villa finishing, project case studies, and cost guides in Riyadh
     </description>
 
     <language>ar-SA</language>
-    <lastBuildDate>Sat, 18 Jul 2026 02:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 10:00:00 GMT</lastBuildDate>
+
+    <item>
+      <title>ترميم الحمامات بالرياض من مشروع طويق إلى طلب التسعير</title>
+      <link>https://pybcco.com/bathroom-renovation-riyadh/</link>
+      <guid>https://pybcco.com/bathroom-renovation-riyadh/</guid>
+      <description>شاهد صور التنفيذ في طويق وتعرّف على بنود التجديد الجزئي والكامل وكيفية طلب عرض سعر لحمامك.</description>
+      <pubDate>Sun, 20 Dec 2026 10:00:00 GMT</pubDate>
+    </item>
 
     <!-- 🎬 Villa Construction 180 Days Video -->
     <item>
       <title>مراحل بناء فيلا خلال 180 يومًا من القواعد حتى التسليم | فيديو</title>
-      <link>https://pybcco.com/videos/villa-construction-180-days-riyadh</link>
+      <link>https://pybcco.com/videos/villa-construction-180-days-riyadh/</link>
       <guid>https://pybcco.com/videos/villa-construction-180-days-riyadh</guid>
       <description>
         شاهد فيديو تايم لابس يوضح تطور الفيلا من القواعد والهيكل والبلوك حتى الواجهات والتشطيبات والفحص والتسليم ضمن نموذج زمني تقريبي يمتد إلى 180 يومًا.
@@ -25,7 +33,7 @@
     <!-- 🕒 Villa Construction Timeline Guide -->
     <item>
       <title>كم تستغرق مدة بناء فيلا في الرياض؟ الجدول الزمني الواقعي من البداية حتى التسليم</title>
-      <link>https://pybcco.com/engineering-insights/construction-and-finishing-stages/how-long-does-it-take-to-build-villa-riyadh</link>
+      <link>https://pybcco.com/engineering-insights/construction-and-finishing-stages/how-long-does-it-take-to-build-villa-riyadh/</link>
       <guid>https://pybcco.com/engineering-insights/construction-and-finishing-stages/how-long-does-it-take-to-build-villa-riyadh</guid>
       <description>
         دليل عملي يشرح مدة بناء الفيلا في الرياض من الحفر والعظم حتى التشطيب والتسليم، مع خط زمني تفاعلي يوضح مراحل التنفيذ والعوامل التي قد تختصر أو تطيل مدة المشروع.
@@ -36,7 +44,7 @@
     <!-- 🏠 Villa 300m Cost Guide -->
     <item>
       <title>تكلفة بناء فيلا 300 متر بالرياض 2026 | عظم وتشطيب</title>
-      <link>https://pybcco.com/engineering-insights/cost/villa-300m-construction-cost-riyadh</link>
+      <link>https://pybcco.com/engineering-insights/cost/villa-300m-construction-cost-riyadh/</link>
       <guid>https://pybcco.com/engineering-insights/cost/villa-300m-construction-cost-riyadh</guid>
       <description>
         دليل عملي بالأرقام لفهم تكلفة بناء فيلا 300 متر بالرياض، مع توضيح تكلفة العظم والتشطيب وتسليم المفتاح، وحساب المسطحات والعوامل المؤثرة على الميزانية.
@@ -47,10 +55,10 @@
     <!-- 🎁 Offers -->
     <item>
       <title>عروض مقاولات وتشطيب في الرياض | بنيان الهرم</title>
-      <link>https://pybcco.com/offers</link>
+      <link>https://pybcco.com/offers/</link>
       <guid>https://pybcco.com/offers</guid>
       <description>
-        استعرض عروض بنيان الهرم للمقاولات في الرياض، وتشمل خصم 3% عند إنشاء حساب، وتصورًا تصميميًا مبدئيًا مجانيًا، ومراجعة مبدئية لعروض الأسعار والمخططات.
+        اطّلع على عروض بنيان الهرم وشروط التسجيل للمشاريع الجديدة في الرياض واطلب تسعير أعمال البناء والتشطيب والترميم.
       </description>
       <pubDate>Thu, 02 Jul 2026 12:00:00 GMT</pubDate>
     </item>
@@ -58,7 +66,7 @@
     <!-- 🗺 Riyadh Projects Map -->
     <item>
       <title>خريطة مشاريعنا المنفذة داخل الرياض</title>
-      <link>https://pybcco.com/projects-in-riyadh</link>
+      <link>https://pybcco.com/projects-in-riyadh/</link>
       <guid>https://pybcco.com/projects-in-riyadh</guid>
       <description>
         استعرض نماذج حقيقية من مشاريع بنيان الهرم المنفذة داخل أحياء الرياض عبر خريطة تفاعلية تشمل مشاريع العظم والتشطيب والترميم والجلسات الخارجية.
@@ -69,7 +77,7 @@
     <!-- 🏠 Homepage -->
     <item>
       <title>شركة مقاولات بالرياض | بنيان الهرم للمقاولات</title>
-      <link>https://pybcco.com</link>
+      <link>https://pybcco.com/</link>
       <guid>https://pybcco.com</guid>
       <description>
         شركة مقاولات بالرياض متخصصة في بناء العظم والتشطيب والترميم والتسليم المفتاح بإشراف هندسي كامل.
@@ -80,7 +88,7 @@
     <!-- 👤 Company Profile -->
     <item>
       <title>بروفايل شركة بنيان الهرم للمقاولات | PYBCCO</title>
-      <link>https://pybcco.com/profile</link>
+      <link>https://pybcco.com/profile/</link>
       <guid>https://pybcco.com/profile</guid>
       <description>
         تعرف على ملف شركة بنيان الهرم للمقاولات وخدماتنا ومشاريعنا وسجلنا التنفيذي في الرياض.
@@ -91,7 +99,7 @@
     <!-- 💰 Prices Guide -->
     <item>
       <title>دليل أسعار البناء والتشطيب في الرياض 2026</title>
-      <link>https://pybcco.com/building-and-finishing-prices-riyadh</link>
+      <link>https://pybcco.com/building-and-finishing-prices-riyadh/</link>
       <guid>https://pybcco.com/building-and-finishing-prices-riyadh</guid>
       <description>
         دليل شامل لأسعار البناء والتشطيب والترميم في الرياض، يشمل تكلفة ترميم الحمامات وبناء الملاحق والجبس بورد والدهان والبورسلان، مع روابط تفصيلية لكل بند.
@@ -102,7 +110,7 @@
     <!-- 🏗 Restaurant Outdoor Case Study -->
     <item>
       <title>تشطيب جلسات خارجية لمطعم في الرياض خلال 12 يوم | دراسة حالة</title>
-      <link>https://pybcco.com/case-study-restaurant-outdoor-riyadh</link>
+      <link>https://pybcco.com/case-study-restaurant-outdoor-riyadh/</link>
       <guid>https://pybcco.com/case-study-restaurant-outdoor-riyadh</guid>
       <description>
         دراسة حالة لمشروع تشطيب جلسات خارجية لمطعم في الرياض خلال 12 يومًا فقط، شمل أرضية خرسانة مطبوعة وديكورًا يونانيًا شعبيًا وفرشًا كاملًا للجلسات الخارجية.
@@ -113,7 +121,7 @@
     <!-- 🔥 Calculator -->
     <item>
       <title>حاسبة تكلفة البناء والتشطيب في الرياض</title>
-      <link>https://pybcco.com/villa-construction-cost-calculator-riyadh</link>
+      <link>https://pybcco.com/villa-construction-cost-calculator-riyadh/</link>
       <guid>https://pybcco.com/villa-construction-cost-calculator-riyadh</guid>
       <description>
         احسب تكلفة مشروعك في الرياض باستخدام حاسبة تفاعلية تشمل أعمال البناء والتشطيب والإضافات الأساسية.
@@ -124,7 +132,7 @@
     <!-- 🎥 Videos -->
     <item>
       <title>فيديوهات مشاريع البناء والتشطيب في الرياض</title>
-      <link>https://pybcco.com/videos</link>
+      <link>https://pybcco.com/videos/</link>
       <guid>https://pybcco.com/videos</guid>
       <description>
         شاهد فيديوهات مشاريع حقيقية قبل التنفيذ وأثناءه وبعده، مع نماذج من أعمال البناء والتشطيب والترميم في الرياض.
@@ -135,7 +143,7 @@
     <!-- 🏗 Villa Case Study -->
     <item>
       <title>تشطيب فيلا فاخر في الرياض | دراسة حالة</title>
-      <link>https://pybcco.com/case-study-villa-renovation-riyadh</link>
+      <link>https://pybcco.com/case-study-villa-renovation-riyadh/</link>
       <guid>https://pybcco.com/case-study-villa-renovation-riyadh</guid>
       <description>
         تفاصيل تنفيذ مشروع تشطيب فيلا في الرياض، مع عرض مراحل العمل وجودة التنفيذ وإدارة المشروع.
@@ -146,7 +154,7 @@
     <!-- 📊 Cost Article -->
     <item>
       <title>كم تكلفة بناء فيلا في الرياض؟</title>
-      <link>https://pybcco.com/engineering-insights/cost/villa-construction-cost-riyadh</link>
+      <link>https://pybcco.com/engineering-insights/cost/villa-construction-cost-riyadh/</link>
       <guid>https://pybcco.com/engineering-insights/cost/villa-construction-cost-riyadh</guid>
       <description>
         دليل شامل لفهم تكلفة بناء الفلل في الرياض والعوامل المؤثرة على السعر والميزانية ونطاق التنفيذ.
@@ -157,7 +165,7 @@
   
     <item>
       <title>تابع مشروعك لحظة بلحظة مع نظام متابعة PYBCCO</title>
-      <link>https://pybcco.com/videos/project-tracking-system</link>
+      <link>https://pybcco.com/videos/project-tracking-system/</link>
       <guid>https://pybcco.com/videos/project-tracking-system</guid>
       <description>
         تعرّف على نظام متابعة المشاريع الذي يتيح للعميل متابعة مراحل التنفيذ والصور والتقارير والملاحظات بصورة منظمة وواضحة طوال مدة المشروع.
@@ -167,7 +175,7 @@
 
     <item>
       <title>قبل وبعد ترميم وتجديد واجهة مبنى في الرياض</title>
-      <link>https://pybcco.com/videos/facade-renovation-before-after</link>
+      <link>https://pybcco.com/videos/facade-renovation-before-after/</link>
       <guid>https://pybcco.com/videos/facade-renovation-before-after</guid>
       <description>
         شاهد الفرق قبل وبعد أعمال معالجة وترميم وتجهيز واجهة مبنى في الرياض، مع توضيح أثر التنفيذ الصحيح على المظهر النهائي للمبنى.
@@ -177,7 +185,7 @@
 
     <item>
       <title>ترقبوا نتيجة مشروع ترميم وتجديد داخلي في الرياض</title>
-      <link>https://pybcco.com/videos/follow-project-result</link>
+      <link>https://pybcco.com/videos/follow-project-result/</link>
       <guid>https://pybcco.com/videos/follow-project-result</guid>
       <description>
         لقطات من بداية مشروع ترميم وتجديد داخلي جديد في الرياض، ويمكن متابعة تطور الأعمال والنتيجة النهائية من خلال خريطة المشاريع.
@@ -187,7 +195,7 @@
 
     <item>
       <title>مراحل تنفيذ البناء خطوة بخطوة في الرياض</title>
-      <link>https://pybcco.com/videos/construction-stages-riyadh</link>
+      <link>https://pybcco.com/videos/construction-stages-riyadh/</link>
       <guid>https://pybcco.com/videos/construction-stages-riyadh</guid>
       <description>
         مقطع يوضح جانبًا من مراحل تنفيذ أعمال البناء والتجهيز في مشروع سكني، ويعرض تسلسل العمل والاهتمام بالتفاصيل أثناء التنفيذ.
@@ -197,7 +205,7 @@
 
     <item>
       <title>ترميم فيلا سكنية في حي الياسمين بالرياض</title>
-      <link>https://pybcco.com/videos/villa-renovation-yasmin</link>
+      <link>https://pybcco.com/videos/villa-renovation-yasmin/</link>
       <guid>https://pybcco.com/videos/villa-renovation-yasmin</guid>
       <description>
         شاهد جانبًا من أعمال ترميم وتجديد فيلا سكنية في حي الياسمين بالرياض، من إعادة التأهيل إلى تحسين المساحات قبل التسليم.
@@ -207,7 +215,7 @@
 
     <item>
       <title>تشطيب حمام فاخر في الرياض</title>
-      <link>https://pybcco.com/videos/luxury-bathroom-finishing</link>
+      <link>https://pybcco.com/videos/luxury-bathroom-finishing/</link>
       <guid>https://pybcco.com/videos/luxury-bathroom-finishing</guid>
       <description>
         نموذج لتشطيب حمام فاخر يبرز جودة الرخام والإضاءة والتفاصيل التنفيذية، ويعكس مستوى التشطيبات الداخلية الراقية.

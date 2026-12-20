@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import SeoHead from "@/components/SeoHead";
 import { Link } from "react-router-dom";
+import { trackQuoteClick } from "@/lib/projectQuote";
 
 type ServiceType = "bone" | "finishing" | "turnkey";
 type Level = "commercial" | "standard" | "luxury";
@@ -100,6 +101,10 @@ function getStreetWidthLabel(streetWidth: StreetWidthCategory) {
   if (streetWidth === "lt15") return "أقل من 15م";
   if (streetWidth === "15to30") return "بين 15م و 30م";
   return "أكثر من 30م";
+}
+
+function revealEstimate(element: HTMLDivElement | null) {
+  element?.scrollIntoView({ block: "start", behavior: "instant" });
 }
 
 export default function VillaConstructionCostCalculatorRiyadh() {
@@ -393,7 +398,7 @@ export default function VillaConstructionCostCalculatorRiyadh() {
   const detailedCalculatorLink = "/villa-finishing-price-riyadh";
 
   const whatsappText = encodeURIComponent(
-    `السلام عليكم، أريد مراجعة هذا التقدير من بنيان الهرم (PYBCCO).\n` +
+    `السلام عليكم، أود طلب عرض سعر لتنفيذ مشروع فيلا بناءً على تقدير حاسبة بنيان الهرم.\n` +
       `نوع الخدمة: ${serviceLabel}\n` +
       `${serviceType !== "bone" ? `المستوى: ${levelLabel}\n` : ""}` +
       `طريقة حساب المساحة: ${areaCalculationLabel}\n` +
@@ -404,7 +409,7 @@ export default function VillaConstructionCostCalculatorRiyadh() {
             `عدد الشوارع: ${streetCount}\n` +
             `عرض الشارع الرئيسي: ${streetWidthLabel}\n` +
             `نسبة البناء التقديرية: ${formatNumber(buildRatio)}%\n` +
-            `مساحة البناء الكلية: ${formatNumber(mainBuiltArea)} م²\n`
+            `مسطحات البناء دون البدروم: ${formatNumber(mainBuiltArea)} م²\n`
       }` +
       `${
         hasBasement && !isBuiltAreaMode
@@ -416,6 +421,9 @@ export default function VillaConstructionCostCalculatorRiyadh() {
           ? `مساحة جلسات السطح: ${formatNumber(roofRemainingArea)} م²\n`
           : ""
       }` +
+      (hasElevator ? `${serviceType === "bone" ? "بيت المصعد" : "توريد وتركيب المصعد"} ضمن الأعمال.\n` : "") +
+      (hasPool ? `${serviceType === "bone" ? "هيكل المسبح الخرساني" : "مسبح قياسي"} ضمن الأعمال.\n` : "") +
+      (governmentFeesNumber > 0 ? `رسوم حكومية ضمن التقدير: ${formatSAR(governmentFeesNumber)} ريال\n` : "") +
       `الإجمالي التقديري: ${formatSAR(totalCost)} ريال\n` +
       `رابط الحاسبة: ${canonical}`
   );
@@ -753,7 +761,10 @@ body {
 
             <Button
               className="bg-white/10 border border-white/15 text-white font-bold px-8 py-6 text-lg hover:bg-white/15"
-              onClick={() => (window.location.href = "tel:+966550604837")}
+              onClick={() => {
+                trackQuoteClick(serviceType === "finishing" ? "finishing" : "construction", "phone");
+                window.location.href = "tel:+966550604837";
+              }}
             >
               اتصال مباشر
             </Button>
@@ -1192,7 +1203,10 @@ body {
 
           {showResult && isValid && (
             <>
-              <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/10 to-white/5 p-6 no-print">
+              <div
+                ref={revealEstimate}
+                className="scroll-mt-20 rounded-2xl border border-white/10 bg-gradient-to-b from-white/10 to-white/5 p-6 no-print"
+              >
                 <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
                   <div>
                     <div className="text-sm text-white/70">
@@ -1206,9 +1220,19 @@ body {
                     </div>
                   </div>
 
-                  <div className="text-sm text-white/75 leading-7">
-                    عرض سعر تقديري واضح داخل الصفحة، ويمكنك طباعته مباشرة أو
-                    حفظه داخل حسابك.
+                  <div className="max-w-md">
+                    <a
+                      href={waLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackQuoteClick(serviceType === "finishing" ? "finishing" : "construction", "whatsapp")}
+                      className="inline-flex w-full items-center justify-center rounded-xl bg-gold px-4 py-3 text-center font-extrabold text-black hover:opacity-90 transition"
+                    >
+                      اطلب عرض سعر للتنفيذ عبر واتساب
+                    </a>
+                    <p className="mt-2 text-sm text-white/75 leading-6">
+                      ستفتح رسالة بتفاصيل الحسبة. أضف اسم الحي وأرفق المخططات إن توفرت لنسعّر الأعمال المطلوبة.
+                    </p>
                   </div>
                 </div>
 
@@ -1346,7 +1370,7 @@ body {
                   <div className="rounded-xl border border-white/10 bg-black/30 p-4">
                     <div className="font-bold text-gold mb-3">الإجمالي</div>
                     <div className="flex items-center justify-between">
-                      <span className="text-white/75">الإجمالي النهائي</span>
+                      <span className="text-white/75">الإجمالي التقديري</span>
                       <span className="font-extrabold text-2xl text-gold">
                         {formatSAR(totalCost)} ريال
                       </span>
@@ -1363,13 +1387,11 @@ body {
 
                 <div className="mt-6 rounded-2xl border border-gold/30 bg-gold/10 p-5 md:p-6">
                   <div className="text-xl md:text-2xl font-extrabold text-gold">
-                    احفظ هذا التقدير داخل حسابك
+                    حفظ التقدير وطباعته
                   </div>
 
                   <p className="mt-2 text-sm md:text-base text-white/85 leading-8">
-                    للاستفادة من حفظ التقدير داخل حسابك وطباعة PDF والحصول على
-                    خصم خاص وميزة ضمان أعمال إضافي عند بدء التنفيذ، احفظ التقدير
-                    مباشرة إذا كنت مسجلًا، أو أنشئ حسابًا جديدًا.
+                    يمكنك طباعة التقدير مباشرة أو حفظه في حسابك للرجوع إليه لاحقًا.
                   </p>
 
                   <div className="mt-4 flex flex-col md:flex-row gap-3">
@@ -1398,15 +1420,6 @@ body {
                     >
                       طباعة PDF
                     </Button>
-
-                    <a
-                      href={waLink}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-white hover:bg-white/10 transition"
-                    >
-                      طلب عرض سعر عبر واتساب
-                    </a>
 
                     <Link
                       to={detailedCalculatorLink}

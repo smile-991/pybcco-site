@@ -327,12 +327,11 @@ function normalizeCanonical(value, routePath) {
     url.hostname = "pybcco.com";
     url.search = "";
     url.hash = "";
-    if (url.pathname.length > 1 && url.pathname.endsWith("/")) {
-      url.pathname = url.pathname.slice(0, -1);
-    }
+    // Cloudflare Pages serves these routes from <route>/index.html.
+    if (!url.pathname.endsWith("/")) url.pathname += "/";
     return url.toString();
   } catch {
-    return `${SITE_URL}${routePath === "/" ? "" : routePath}`;
+    return `${SITE_URL}${routePath === "/" ? "" : routePath}/`;
   }
 }
 
@@ -362,7 +361,15 @@ function removeHomepageOnlyPreload(html, routePath) {
 }
 
 function buildFallbackContent(metadata) {
-  return `<main dir="rtl" style="padding:24px;font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif"><h1 style="margin:0 0 12px;font-size:28px;line-height:1.45">${escapeHtml(metadata.title)}</h1><p style="margin:0;max-width:760px;color:#444;line-height:1.9">${escapeHtml(metadata.description)}</p></main>`;
+  const links = metadata.robots.startsWith("noindex") ? "" : `
+    <nav style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.5rem">
+      <a href="/construction-company-riyadh/">بناء الفلل</a>
+      <a href="/villa-finishing-riyadh/">التشطيب</a>
+      <a href="/bathroom-renovation-riyadh/">ترميم الحمامات</a>
+      <a href="/offers/">العروض</a>
+      <a href="tel:+966550604837">اتصل بنا</a>
+    </nav>`;
+  return `<main dir="rtl" style="padding:24px;font-family:'Cairo',system-ui,sans-serif"><h1 style="margin:0 0 12px;font-size:28px;line-height:1.45">${escapeHtml(metadata.title)}</h1><p style="margin:0;max-width:760px;color:#444;line-height:1.9">${escapeHtml(metadata.description)}</p>${links}</main>`;
 }
 
 function customizeHtml(template, routePath, metadata) {
@@ -375,7 +382,10 @@ function customizeHtml(template, routePath, metadata) {
   const ogType = escapeHtml(metadata.ogType || "website");
   const twitterCard = escapeHtml(metadata.twitterCard || "summary_large_image");
 
-  let html = template;
+  // A page-specific WebP must not inherit the default JPEG's dimensions or type.
+  let html = metadata.ogImage && metadata.ogImage !== DEFAULT_OG_IMAGE
+    ? template.replace(/\s*<meta property="og:image:(?:type|width|height)"[^>]*>/g, "")
+    : template;
   html = removeHomepageOnlyPreload(html, routePath);
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`);
   html = replaceOrInsertMeta(
@@ -452,9 +462,10 @@ function customizeHtml(template, routePath, metadata) {
     `<meta name="twitter:image:alt" content="${ogImageAlt}" />`,
   );
 
+  // Vite moves the module script into <head>. Match the root independently.
   html = html.replace(
-    /<div id="root">[\s\S]*?<\/div>\s*<script type="module"/i,
-    `<div id="root">${buildFallbackContent(metadata)}</div>\n\n    <script type="module"`,
+    /<div id="root">[\s\S]*?<\/div>(?=\s*<\/body>)/i,
+    () => `<div id="root">${buildFallbackContent(metadata)}</div>`,
   );
 
   return html;

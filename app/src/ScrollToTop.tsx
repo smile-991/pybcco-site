@@ -7,12 +7,12 @@ export default function ScrollToTop() {
   useEffect(() => {
     if (hash) {
       const id = hash.replace("#", "");
-      setTimeout(() => {
+      const timer = window.setTimeout(() => {
         const el = document.getElementById(id);
         if (el) el.scrollIntoView({ behavior: "smooth" });
         else window.scrollTo({ top: 0, left: 0, behavior: "auto" });
       }, 50);
-      return;
+      return () => window.clearTimeout(timer);
     }
 
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });

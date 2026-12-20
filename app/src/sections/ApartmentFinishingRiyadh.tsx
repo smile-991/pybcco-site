@@ -1,3 +1,4 @@
+import { trackQuoteClick } from "@/lib/projectQuote";
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import SeoHead from "@/components/SeoHead";
@@ -81,8 +82,7 @@ export default function ApartmentFinishingRiyadh() {
     `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
   const track = (eventName: string) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const w = window as any;
+    const w = window as Window & { gtag?: (type: string, name: string) => void };
     if (typeof w.gtag === "function") w.gtag("event", eventName);
   };
 
@@ -133,6 +133,7 @@ export default function ApartmentFinishingRiyadh() {
               className="bg-gold text-black font-bold px-8 py-6 text-lg hover:bg-gold/90 transition"
               onClick={() => {
                 track("call_from_apartment_hero");
+                trackQuoteClick("finishing", "phone");
                 window.location.href = "tel:+966550604837";
               }}
             >
@@ -143,12 +144,13 @@ export default function ApartmentFinishingRiyadh() {
               className="bg-gold text-black font-bold px-8 py-6 text-lg hover:bg-gold/90 transition"
               onClick={() => {
                 track("whatsapp_click_apartment_hero");
+                trackQuoteClick("finishing", "whatsapp");
                 window.location.href = waPrefill(
                   "أريد تشطيب شقة بالرياض. المساحة (م²): — عدد الغرف: — المطلوب (تشطيب كامل/جزئي): — المستوى (تجاري/قياسي/فاخر):"
                 );
               }}
             >
-              واتساب الآن
+              اطلب تسعير الشقة عبر واتساب
             </Button>
 
             <Button
@@ -337,18 +339,20 @@ export default function ApartmentFinishingRiyadh() {
               className="bg-gold text-black font-bold px-8 py-6 text-lg hover:bg-gold/90 transition"
               onClick={() => {
                 track("whatsapp_click_apartment_bottom");
+                trackQuoteClick("finishing", "whatsapp");
                 window.location.href = waPrefill(
                   "أريد عرض سعر لتشطيب شقة بالرياض. المساحة (م²): — عدد الغرف: — المطلوب: — المستوى:"
                 );
               }}
             >
-              واتساب الآن
+              اطلب تسعير الشقة عبر واتساب
             </Button>
 
             <Button
               className="bg-gold text-black font-bold px-8 py-6 text-lg hover:bg-gold/90 transition"
               onClick={() => {
                 track("call_from_apartment_bottom");
+                trackQuoteClick("finishing", "phone");
                 window.location.href = "tel:+966550604837";
               }}
             >

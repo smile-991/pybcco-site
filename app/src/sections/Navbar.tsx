@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { serviceForPath } from "@/lib/projectQuote";
 import {
   Menu,
   Phone,
@@ -10,14 +12,16 @@ import {
 } from "lucide-react";
 import { Youtube, Music2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const PORTAL_LANDING_URL = "/project-tracking-system-riyadh"; // ✅ مفهرس + للإعلانات
 
 // ✅ روابط الناف الأساسية (✅ حذف "من نحن")
 const navLinks = [
   { name: "الرئيسية", href: "#hero", type: "scroll" as const },
-  { name: "العروض", href: "/offers", type: "route" as const },
+  { name: "المقاولات", href: "/construction-company-riyadh/", type: "route" as const },
+  { name: "ترميم الحمامات", href: "/bathroom-renovation-riyadh/", type: "route" as const },
+  { name: "العروض", href: "/offers/", type: "route" as const },
   { name: "خدماتنا", href: "#services", type: "scroll" as const },
   { name: "فريق العمل", href: "#team", type: "scroll" as const },
   { name: "تواصل معنا", href: "#contact", type: "scroll" as const },
@@ -32,6 +36,11 @@ const storeLinks = [
 ];
 
 export default function Navbar() {
+  const { pathname } = useLocation();
+  const service = serviceForPath(pathname);
+  const quoteTarget = ["/", "/offers", "/bathroom-renovation-riyadh", "/construction-company-riyadh"].includes(pathname.replace(/\/$/, "") || "/")
+    ? "#project-quote"
+    : `/offers/${service ? "?service=" + service : ""}#project-quote`;
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -48,7 +57,7 @@ export default function Navbar() {
       return;
     }
 
-    if (window.location.pathname === "/") {
+    if (window.location.pathname === "/" || href === "#project-quote") {
       const el = document.querySelector(href);
       if (el) el.scrollIntoView({ behavior: "smooth" });
       setIsOpen(false);
@@ -66,8 +75,8 @@ export default function Navbar() {
 
   const desktopPrimaryLinks = [
     navLinks[0], // الرئيسية
-    navLinks[1], // العروض
-    navLinks[4], // تواصل معنا
+    navLinks[1], // المقاولات
+    navLinks[3], // العروض
   ].filter(Boolean);
 
   const desktopMoreLinks = navLinks.filter(
@@ -88,12 +97,12 @@ export default function Navbar() {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? "bg-white/95 backdrop-blur-md shadow-lg" : "bg-transparent"
+        isScrolled ? "bg-white/95 backdrop-blur-md shadow-lg" : "bg-black/75 backdrop-blur-md"
       }`}
       dir="rtl"
     >
-      <div className="container-custom">
-        <nav className="flex items-center h-16 gap-2 min-w-0 justify-between flex-nowrap">
+      <div className="mx-auto max-w-[1536px]">
+        <nav className="flex items-center h-16 gap-2 min-w-0 justify-between flex-nowrap px-4 xl:px-6">
           {/* ===== RIGHT: Portal + Logo ===== */}
           <div className="flex items-center gap-2 shrink-0">
             <Button
@@ -117,7 +126,7 @@ export default function Navbar() {
             </Button>
 
             <a
-              href="#hero"
+              href="/#hero"
               onClick={(e) => {
                 e.preventDefault();
                 goTo("#hero");
@@ -143,13 +152,13 @@ export default function Navbar() {
           {/* ✅ Desktop Navigation (CENTER) */}
           <div className="hidden lg:flex flex-1 min-w-0 items-center justify-center">
             {/* ===== 2XL: Full Links (Stable on wide desktop) ===== */}
-            <div className="hidden 2xl:flex min-w-0 items-center gap-2">
+            <div className="hidden 2xl:flex min-w-0 items-center gap-1">
               {/* الروابط */}
               <div className="flex items-center gap-1 min-w-0 whitespace-nowrap">
                 {desktopAllLinks.map((link) => (
                   <a
                     key={link.name}
-                    href={link.href}
+                    href={link.href.startsWith("#") ? "/" + link.href : link.href}
                     onClick={(e) => {
                       e.preventDefault();
                       goTo(link.href);
@@ -238,7 +247,7 @@ export default function Navbar() {
                 {desktopPrimaryLinks.map((link) => (
                   <a
                     key={link.name}
-                    href={link.href}
+                    href={link.href.startsWith("#") ? "/" + link.href : link.href}
                     onClick={(e) => {
                       e.preventDefault();
                       goTo(link.href);
@@ -355,7 +364,7 @@ export default function Navbar() {
             </a>
 
             {/* ✅ Social (Desktop): 2x2 grid smaller */}
-            <div className="hidden xl:grid grid-cols-3 gap-1.5 shrink-0">
+            <div className="hidden min-[1400px]:flex gap-1 shrink-0">
               <a
                 href="https://x.com/pybcco"
                 target="_blank"
@@ -481,7 +490,7 @@ export default function Navbar() {
             </Button>
 
             <Button
-              onClick={() => goTo("#contact")}
+              onClick={() => goTo(quoteTarget)}
               className="bg-gold hover:bg-gold/90 text-black font-bold px-3 py-1.5 text-sm whitespace-nowrap"
             >
               طلب عرض سعر
@@ -490,12 +499,16 @@ export default function Navbar() {
 
           {/* ===== Mobile Menu ===== */}
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <button type="button" className="mr-auto rounded-lg bg-gold px-3 py-2 text-sm font-extrabold text-black lg:hidden"
+              onClick={() => goTo(quoteTarget)}>
+              اطلب عرض سعر
+            </button>
             <SheetTrigger asChild className="lg:hidden">
               <Button
                 variant="ghost"
                 size="icon"
                 className={isScrolled ? "text-black" : "text-white"}
-                aria-label="Open menu"
+                aria-label="فتح القائمة"
               >
                 <Menu className="w-6 h-6" />
               </Button>
@@ -503,19 +516,19 @@ export default function Navbar() {
 
             <SheetContent
               side="right"
-              className="w-80 bg-black text-white border-white/10"
+              aria-describedby={undefined} className="w-80 max-w-full bg-black p-5 pt-12 text-white border-white/10"
             >
-              <div className="flex flex-col h-full">
+              <div className="flex min-h-0 flex-col h-full">
                 <div className="mb-6">
-                  <div className="font-bold">بنيان الهرم</div>
+                  <SheetTitle className="font-bold text-white">بنيان الهرم</SheetTitle>
                   <p className="text-xs text-white/60">للمقاولات</p>
                 </div>
 
-                <nav className="flex flex-col gap-1 flex-1 overflow-y-auto">
+                <nav className="flex min-h-0 flex-col gap-1 flex-1 overflow-y-auto">
                   {navLinks.map((link) => (
                     <a
                       key={link.name}
-                      href={link.href}
+                      href={link.href.startsWith("#") ? "/" + link.href : link.href}
                       onClick={(e) => {
                         e.preventDefault();
                         goTo(link.href);
@@ -678,7 +691,7 @@ export default function Navbar() {
                   </Button>
 
                   <Button
-                    onClick={() => goTo("#contact")}
+                    onClick={() => goTo(quoteTarget)}
                     className="w-full bg-gold hover:bg-gold/90 text-black font-bold whitespace-nowrap"
                   >
                     طلب عرض سعر

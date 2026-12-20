@@ -1,3 +1,4 @@
+import { phone, trackQuoteClick } from "@/lib/projectQuote";
 import SeoHead from "@/components/SeoHead";
 import { Link } from "react-router-dom";
 
@@ -11,8 +12,8 @@ const AFTER_IMAGE = `${SITE_URL}/projects/kafd-tower-303/commercial-offices-fito
 const ARTICLE_IMAGE = AFTER_IMAGE;
 
 const whatsappText =
-  "السلام عليكم، أريد تسعير جبس بورد لمشروع في الرياض";
-const whatsappUrl = `https://wa.me/966550604837?text=${encodeURIComponent(
+  "السلام عليكم، أحتاج عرض سعر لتوريد وتركيب سقف جبس بورد في الرياض. أرجو توضيح تكلفة الدهان وفتحات الإنارة ضمن العرض.";
+const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(
   whatsappText
 )}`;
 
@@ -24,7 +25,7 @@ export default function GypsumBoardPriceRiyadh() {
     "جدول سعر متر الجبس بورد في الرياض 2026 حسب نوع السقف: مستوي، مقاوم رطوبة، إنارة مخفية وديكورات. تعرف على ما يشمله السعر وكيف تحصل على تسعير مباشر.";
 
   const datePublished = "2026-03-06";
-  const dateModified = "2026-06-30";
+  const dateModified = "2026-12-20";
 
   const faqSchema = {
     "@context": "https://schema.org",
@@ -132,27 +133,27 @@ export default function GypsumBoardPriceRiyadh() {
   const priceRows = [
     {
       type: "سقف جبس بورد مستوٍ بسيط",
-      range: "45 – 70 ريال / م²",
+      range: "45 إلى 70 ريال / م²",
       note: "للأسقف المستوية بدون تفاصيل كثيرة. يتأثر السعر بالمساحة وارتفاع السقف.",
     },
     {
       type: "جبس بورد مقاوم للرطوبة",
-      range: "55 – 85 ريال / م²",
+      range: "55 إلى 85 ريال / م²",
       note: "يستخدم غالبًا في دورات المياه والمطابخ والمناطق المعرضة للرطوبة.",
     },
     {
       type: "جبس بورد مع فتحات سبوتات",
-      range: "65 – 100 ريال / م²",
+      range: "65 إلى 100 ريال / م²",
       note: "يرتفع السعر حسب عدد الفتحات ودقة توزيع الإنارة وتجهيز النقاط.",
     },
     {
       type: "جبس بورد مع إنارة مخفية",
-      range: "80 – 130 ريال / م²",
+      range: "80 إلى 130 ريال / م²",
       note: "يشمل تفاصيل أكثر مثل مجاري إضاءة، كورنيش، أو مستويات بسيطة.",
     },
     {
       type: "ديكورات جبس متعددة المستويات",
-      range: "120 – 180+ ريال / م²",
+      range: "120 إلى 180 ريال / م² أو أكثر",
       note: "يعتمد على التصميم، كثرة القص، الانحناءات، الزوايا، ودقة التفاصيل.",
     },
     {
@@ -237,7 +238,7 @@ export default function GypsumBoardPriceRiyadh() {
         title={title}
         description={description}
         canonical={canonical}
-        ogImage="/projects/kafd-tower-303/commercial-offices-fitout-kafd-tower-303-riyadh-08.webp"
+        ogImage={ARTICLE_IMAGE}
         robots="index,follow,max-image-preview:large"
         jsonLd={[articleSchema, breadcrumbSchema, faqSchema]}
       />
@@ -271,65 +272,61 @@ export default function GypsumBoardPriceRiyadh() {
           </div>
 
           <div className="relative z-10 px-5 py-10 md:px-10 md:py-14">
-            <p className="inline-flex rounded-full border border-gold/40 bg-gold/10 px-4 py-2 text-sm font-bold text-gold">
-              تقرير تكلفة — جبس بورد وأسقف داخلية في الرياض
-            </p>
-
-            <h1 className="mt-5 max-w-3xl text-4xl font-black leading-tight text-gold md:text-5xl">
+            <h1 className="max-w-3xl text-3xl font-black leading-snug text-gold md:text-5xl">
               سعر متر الجبس بورد بالرياض 2026
             </h1>
 
-            <p className="mt-4 max-w-3xl text-xl font-bold leading-9 text-white">
-              جدول أسعار واضح حسب نوع السقف، مع توضيح ما يشمله السعر، وما الذي
-              قد يرفع تكلفة الجبس بورد أثناء التنفيذ.
+            <p className="mt-4 max-w-3xl text-base leading-8 text-white md:text-xl">
+              حدّد نوع السقف ومساحته وفتحات الإنارة المطلوبة لتقدير تكلفة التوريد والتركيب.
             </p>
 
             <p className="mt-3 text-sm text-white/55">
-              آخر تحديث: يونيو 2026
+              نطاقات الأسعار التقديرية في يونيو 2026
             </p>
 
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
-              <div className="rounded-2xl border border-gold/25 bg-black/55 p-5">
-                <div className="text-sm font-bold text-white/60">
+            <div className="mt-6 grid gap-3 md:grid-cols-3">
+              <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 rounded-2xl border border-gold/25 bg-black/55 px-4 py-3 md:block md:p-5">
+                <div className="row-span-2 text-sm font-bold text-white/80">
                   سقف مستوٍ بسيط
                 </div>
-                <div className="mt-2 text-3xl font-black text-gold">
-                  45 – 70
+                <div className="text-center text-xl font-black text-gold md:mt-2 md:text-right md:text-3xl">
+                  <bdi dir="ltr">45 – 70</bdi>
                 </div>
-                <div className="mt-1 text-sm text-white/70">ريال / م²</div>
+                <div className="text-center text-xs text-white/70 md:mt-1 md:text-right md:text-sm">ريال / م²</div>
               </div>
 
-              <div className="rounded-2xl border border-gold/25 bg-black/55 p-5">
-                <div className="text-sm font-bold text-white/60">
+              <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 rounded-2xl border border-gold/25 bg-black/55 px-4 py-3 md:block md:p-5">
+                <div className="row-span-2 text-sm font-bold text-white/80">
                   إنارة مخفية / ديكور متوسط
                 </div>
-                <div className="mt-2 text-3xl font-black text-gold">
-                  70 – 130
+                <div className="text-center text-xl font-black text-gold md:mt-2 md:text-right md:text-3xl">
+                  <bdi dir="ltr">70 – 130</bdi>
                 </div>
-                <div className="mt-1 text-sm text-white/70">ريال / م²</div>
+                <div className="text-center text-xs text-white/70 md:mt-1 md:text-right md:text-sm">ريال / م²</div>
               </div>
 
-              <div className="rounded-2xl border border-gold/25 bg-black/55 p-5">
-                <div className="text-sm font-bold text-white/60">
+              <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 rounded-2xl border border-gold/25 bg-black/55 px-4 py-3 md:block md:p-5">
+                <div className="row-span-2 text-sm font-bold text-white/80">
                   ديكور متعدد المستويات
                 </div>
-                <div className="mt-2 text-3xl font-black text-gold">
-                  120+
+                <div className="text-center text-xl font-black text-gold md:mt-2 md:text-right md:text-3xl">
+                  <bdi dir="ltr">120+</bdi>
                 </div>
-                <div className="mt-1 text-sm text-white/70">
-                  ريال / م² حسب التصميم
+                <div className="text-center text-xs text-white/70 md:mt-1 md:text-right md:text-sm">
+                  ريال / م²
                 </div>
               </div>
             </div>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col flex-wrap gap-3 sm:flex-row">
               <a
                 href={whatsappUrl}
+                onClick={() => trackQuoteClick("gypsum", "whatsapp")}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex justify-center rounded-xl bg-gold px-7 py-4 text-base font-extrabold text-black"
+                className="inline-flex justify-center rounded-xl bg-gold px-3 py-3 text-base font-extrabold text-black hover:bg-gold/90 sm:px-7"
               >
-                احصل على تسعير مباشر واتساب
+                اطلب تسعير السقف عبر واتساب
               </a>
 
               <a
@@ -361,8 +358,17 @@ export default function GypsumBoardPriceRiyadh() {
 
           <p className="mt-3 leading-8 text-white/70">
             هذه الأرقام تقديرية وليست عرض سعر نهائي. السعر الفعلي يتحدد بعد
-            معرفة المساحة، نوع اللوح، تفاصيل التصميم، وهل السعر يشمل الدهان
-            والإنارة أو لا.
+            معرفة المساحة، ونوع اللوح، وتفاصيل التصميم، وما إذا كان العرض يشمل الدهان والإنارة.
+          </p>
+
+          <p className="mt-4 border-t border-gold/20 pt-4 leading-8 text-white/85">
+            هل تنفّذ السقف ضمن تشطيب فيلا؟ اطلب تسعير الجبس مع الكهرباء والدهان حتى تتضح مسؤولية كل بند.{" "}
+            <Link
+              to="/villa-finishing-riyadh/"
+              className="font-bold text-gold underline underline-offset-4"
+            >
+              استعرض أعمال تشطيب الفلل بالرياض
+            </Link>
           </p>
         </section>
 
@@ -380,11 +386,12 @@ export default function GypsumBoardPriceRiyadh() {
 
             <a
               href={whatsappUrl}
+              onClick={() => trackQuoteClick("gypsum", "whatsapp")}
               target="_blank"
               rel="noreferrer"
               className="shrink-0 rounded-xl bg-gold px-5 py-3 text-center font-extrabold text-black"
             >
-              احصل على تسعير واتساب
+              اطلب عرض سعر للجبس
             </a>
           </div>
 
@@ -427,7 +434,7 @@ export default function GypsumBoardPriceRiyadh() {
           </div>
         </section>
 
-        <section id="price-table">
+        <section id="price-table" className="scroll-mt-24">
           <h2 className="mt-12 text-2xl font-bold text-gold md:text-3xl">
             جدول سعر متر الجبس بورد في الرياض حسب نوع العمل
           </h2>
@@ -535,8 +542,7 @@ export default function GypsumBoardPriceRiyadh() {
           </p>
 
           <p className="mt-4 leading-8 text-white/70">
-            لكن إذا أضفت إنارة مخفية، فتحات سبوت كثيرة، أو مستوى ديكوري إضافي，
-            فقد يتغير السعر لأن التنفيذ لم يعد سقفًا مستويًا بسيطًا. وهذا بدون دهانات 
+            لا يشمل هذا المثال الدهان. وقد تزيد التكلفة عند إضافة إنارة مخفية أو فتحات سبوت كثيرة أو مستوى ديكوري إضافي.
           </p>
         </div>
 
@@ -564,9 +570,10 @@ export default function GypsumBoardPriceRiyadh() {
             مع إنارة مخفية.
           </p>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-6 flex flex-col flex-wrap gap-3 sm:flex-row">
             <a
               href={whatsappUrl}
+              onClick={() => trackQuoteClick("gypsum", "whatsapp")}
               target="_blank"
               rel="noreferrer"
               className="inline-flex justify-center rounded-lg bg-gold px-6 py-3 font-extrabold text-black"
@@ -574,12 +581,12 @@ export default function GypsumBoardPriceRiyadh() {
               تواصل واتساب
             </a>
 
-            <a
-              href="/#contact"
-              className="inline-flex justify-center rounded-lg border border-white/15 bg-white/10 px-6 py-3 font-bold text-white"
+            <Link
+              to="/bathroom-renovation-riyadh/"
+              className="inline-flex justify-center rounded-lg border border-white/15 bg-white/10 px-6 py-3 font-bold text-white hover:bg-white/15"
             >
-              طلب معاينة
-            </a>
+              خدمات ترميم الحمامات
+            </Link>
 
             <Link
               to="/villa-finishing-price-riyadh"

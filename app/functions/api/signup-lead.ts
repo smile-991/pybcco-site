@@ -1,3 +1,4 @@
+import { campaignLabel, campaignTerms, isCampaignActive, standardBenefit } from "../../src/lib/campaign";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 
@@ -146,7 +147,7 @@ export async function onRequestPost(context: any) {
 
             <p><strong>مزايا الحساب:</strong></p>
             <ul>
-              <li>خصم 2% على كامل عقد التشطيب</li>
+              <li>${isCampaignActive() ? `${campaignLabel}. ${campaignTerms}` : standardBenefit}</li>
               <li>ضمان إضافي 6 أشهر</li>
               <li>حفظ تقدير المشروع</li>
               <li>متابعة المشروع عبر بوابة العملاء</li>

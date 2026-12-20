@@ -280,7 +280,7 @@ function buildImageTags(items = []) {
 
 function buildUrlBlock(pageUrl, items = []) {
   return `  <url>
-    <loc>${escapeXml(pageUrl)}</loc>
+    <loc>${escapeXml(pageUrl)}/</loc>
 ${buildImageTags(items)}
   </url>`;
 }
@@ -313,6 +313,10 @@ const villaConstructionTimelineUrl = buildUrlBlock(
 const urls = [
   galleryUrls,
   projectsMapUrl,
+  buildUrlBlock(
+    `${SITE_URL}/bathroom-renovation-riyadh`,
+    RIYADH_PROJECTS_MAP_IMAGES.filter(({ src }) => /\/toaiq\/.*-0[146]\.webp$/.test(src))
+  ),
   offersUrl,
   videosUrl,
   villaConstructionTimelineUrl,

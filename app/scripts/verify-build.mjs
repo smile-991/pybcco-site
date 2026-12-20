@@ -80,17 +80,34 @@ for (const routePath of staticRoutes) {
   }
 
   const html = read(filePath);
-  const expectedCanonical = `${SITE_URL}${routePath === "/" ? "/" : routePath}`;
+  const expectedCanonical = `${SITE_URL}${routePath === "/" ? "" : routePath}/`;
   const canonicalMatch = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i);
   if (!canonicalMatch) {
     error(`No canonical in ${routePath}`);
   } else {
-    const actual = canonicalMatch[1].replace(/\/$/, routePath === "/" ? "/" : "");
-    const expected = expectedCanonical.replace(/\/$/, routePath === "/" ? "/" : "");
-    if (actual !== expected) {
+    if (canonicalMatch[1] !== expectedCanonical) {
       error(`Canonical mismatch for ${routePath}: ${canonicalMatch[1]}`);
     }
   }
+}
+
+const siteMap = read(path.join(DIST_DIR, "sitemap.xml"));
+const publicUrls = new Set([...siteMap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]));
+for (const url of publicUrls) {
+  const page = routeFile(new URL(url).pathname);
+  if (!fs.existsSync(page)) {
+    error(`Missing sitemap target: ${url}`);
+    continue;
+  }
+  const html = read(page);
+  if (!html.includes(`<link rel="canonical" href="${url}"`)) error(`Sitemap/canonical mismatch: ${url}`);
+  if (html.includes('name="robots" content="noindex')) error(`Private route in sitemap: ${url}`);
+}
+for (const route of ["/offers/", "/bathroom-renovation-riyadh/", "/construction-company-riyadh/"]) {
+  if (!publicUrls.has(SITE_URL + route)) error(`Missing public service: ${route}`);
+  const html = read(routeFile(route));
+  const title = html.match(/<title>(.*?)<\/title>/)?.[1];
+  if (!title || !html.includes(`>${title}</h1>`)) error(`Incorrect static fallback: ${route}`);
 }
 
 const htmlFiles = walk(DIST_DIR, (filePath) => filePath.endsWith(".html"));
@@ -202,7 +219,7 @@ if (!fs.existsSync(VIDEOS_FILE)) {
         error(`Missing video cover for ${routePath}: ${video.cover}`);
       }
 
-      const absoluteUrl = `${SITE_URL}${routePath}`;
+      const absoluteUrl = `${SITE_URL}${routePath}/`;
       if (!mainSitemap.includes(`<loc>${absoluteUrl}</loc>`)) {
         error(`Main sitemap is missing ${absoluteUrl}`);
       }

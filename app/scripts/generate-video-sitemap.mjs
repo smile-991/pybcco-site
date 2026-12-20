@@ -75,7 +75,7 @@ videos.forEach(validateVideo);
 
 const urlEntries = videos
   .map((video) => {
-    const pageUrl = `${SITE_URL}/videos/${video.slug}`;
+    const pageUrl = `${SITE_URL}/videos/${video.slug}/`;
     const thumbnailUrl = video.cover.startsWith("http")
       ? video.cover
       : `${SITE_URL}${video.cover}`;

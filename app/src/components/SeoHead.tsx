@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-type JsonLd = Record<string, any>;
+type JsonLd = Record<string, unknown>;
 
 type SeoHeadProps = {
   title: string;
@@ -71,8 +71,8 @@ function normalizeAbsoluteUrl(url: string) {
     parsed.hash = "";
     parsed.search = "";
 
-    if (parsed.pathname.length > 1 && parsed.pathname.endsWith("/")) {
-      parsed.pathname = parsed.pathname.slice(0, -1);
+    if (parsed.hostname === "pybcco.com" && !parsed.pathname.endsWith("/")) {
+      parsed.pathname += "/";
     }
 
     return parsed.toString();
@@ -227,14 +227,14 @@ function buildLocalBusinessJsonLd(): JsonLd {
   };
 }
 
-function extractTypes(obj: any): string[] {
+function extractTypes(obj: JsonLd): string[] {
   const t = obj?.["@type"];
   if (Array.isArray(t)) return t;
   if (typeof t === "string") return [t];
   return [];
 }
 
-function hasSchemaType(obj: any, targetTypes: string[]) {
+function hasSchemaType(obj: JsonLd, targetTypes: string[]) {
   const types = extractTypes(obj);
   return targetTypes.some((t) => types.includes(t));
 }
@@ -266,7 +266,10 @@ export default function SeoHead({
     upsertMetaByProperty("og:url", canonicalUrl);
     upsertMetaByProperty("og:type", ogType);
     upsertMetaByProperty("og:site_name", ENTITY.siteName);
-    upsertMetaByProperty("og:locale", "ar_AR");
+    upsertMetaByProperty("og:locale", "ar_SA");
+    removeMetaByProperty("og:image:type");
+    removeMetaByProperty("og:image:width");
+    removeMetaByProperty("og:image:height");
 
     if (ogImage) {
       upsertMetaByProperty("og:image", ogImage);

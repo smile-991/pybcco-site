@@ -20,6 +20,7 @@ const ARTICLE_SCHEMA = {
   headline: TITLE,
   description: DESCRIPTION,
   inLanguage: "ar",
+  dateModified: "2026-12-20",
   author: {
     "@type": "Organization",
     name: "بنيان الهرم للمقاولات",
@@ -48,7 +49,7 @@ export default function GypsumBoardVsCementBoardWetAreas() {
     <main className="min-h-screen bg-white text-zinc-900">
       {/* Hero */}
       <section className="border-b border-zinc-200 bg-gradient-to-b from-[#fff8e7] via-white to-white">
-        <div className="mx-auto max-w-6xl px-4 py-14 md:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl px-4 pb-12 pt-24 md:px-6 md:pb-16 md:pt-28">
           <div className="mb-4 text-sm text-zinc-500">
             <Link to="/" className="hover:text-zinc-800">
               الرئيسية
@@ -76,30 +77,23 @@ export default function GypsumBoardVsCementBoardWetAreas() {
           </h1>
 
           <p className="mt-6 max-w-4xl text-base leading-8 text-zinc-700 md:text-lg">
-            من أكثر الأخطاء الشائعة في التشطيب أن تُختار المادة المناسبة للأسقف
-            أو الجدران الجافة ثم تُستخدم نفسها داخل الحمامات أو المطابخ أو
-            المناطق المعرّضة للرطوبة من دون تفكير كافٍ. هنا يظهر السؤال المهم:
-            هل الأفضل استخدام الجبس بورد، أم الأسمنت بورد؟ كثير من الناس يظن أن
-            الموضوع مجرد اسمين متشابهين، لكن الفرق بينهما كبير جدًا من ناحية
-            تحمل الرطوبة، طبيعة الاستخدام، طريقة التركيب، وعمر التشطيب لاحقًا.
-            في هذا المقال سنشرح بشكل عملي متى يكون الجبس بورد مناسبًا، ومتى
-            يكون الأسمنت بورد هو الخيار الأصح، وما الأخطاء التي تؤدي إلى مشاكل
-            لاحقة مثل الانتفاخ، التشقق، ضعف التثبيت، أو تضرر التشطيب مع الوقت.
+            يختلف اختيار ألواح سقف الحمام عن اختيار ألواح جدار الدش. قارن بين الجبس بورد والأسمنت بورد
+            بحسب موضع التركيب، والتعرض للماء، وطريقة العزل قبل طلب تسعير التجديد.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              to="/villa-finishing-cost-calculator-riyadh"
+              to="/bathroom-renovation-riyadh/"
               className="inline-flex items-center justify-center rounded-2xl bg-[#f7b500] px-6 py-3 text-sm font-extrabold text-black transition hover:-translate-y-0.5 hover:shadow-lg"
             >
-              احسب تكلفة التشطيب
+              ترميم حمامات بالرياض
             </Link>
 
             <Link
-              to="/engineering-insights/comparisons-options"
+              to="/engineering-insights/cost/bathroom-renovation-cost-riyadh/"
               className="inline-flex items-center justify-center rounded-2xl border border-zinc-300 bg-white px-6 py-3 text-sm font-bold text-zinc-900 transition hover:bg-zinc-50"
             >
-              جميع مقالات القسم
+              تكلفة ترميم الحمام
             </Link>
           </div>
         </div>
@@ -138,7 +132,7 @@ export default function GypsumBoardVsCementBoardWetAreas() {
             <p className="mt-3 text-sm leading-7 text-zinc-700">
               بعد تحديد المادة المناسبة، استخدم{" "}
               <Link
-                to="/villa-finishing-cost-calculator-riyadh"
+                to="/villa-finishing-price-riyadh/"
                 className="font-bold text-[#8a6500] underline underline-offset-4"
               >
                 حاسبة تكلفة التشطيب
@@ -175,7 +169,7 @@ export default function GypsumBoardVsCementBoardWetAreas() {
                 سنوات على شكل تلف، انتفاخ، أو مشاكل في التشطيب.
               </p>
               <Link
-                to="/villa-finishing-cost-calculator-riyadh"
+                to="/villa-finishing-price-riyadh/"
                 className="mt-5 inline-flex items-center justify-center rounded-2xl bg-[#f7b500] px-5 py-3 text-sm font-extrabold text-black"
               >
                 افتح الحاسبة
@@ -416,7 +410,7 @@ export default function GypsumBoardVsCementBoardWetAreas() {
                 تُستخدم في مكانها المناسب. ويمكنك دائمًا ربط هذه القرارات
                 بالتصور العام للميزانية من خلال{" "}
                 <Link
-                  to="/villa-finishing-cost-calculator-riyadh"
+                  to="/villa-finishing-price-riyadh/"
                   className="font-bold text-[#8a6500] underline underline-offset-4"
                 >
                   حاسبة تكلفة التشطيب
@@ -490,7 +484,7 @@ export default function GypsumBoardVsCementBoardWetAreas() {
                   <p className="mt-3 text-sm leading-7 text-zinc-700">
                     استخدم{" "}
                     <Link
-                      to="/villa-finishing-cost-calculator-riyadh"
+                      to="/villa-finishing-price-riyadh/"
                       className="font-bold text-[#8a6500] underline underline-offset-4"
                     >
                       الحاسبة
@@ -519,7 +513,7 @@ export default function GypsumBoardVsCementBoardWetAreas() {
                 بداية مرحلة التشطيب وتريد ربط هذه التفاصيل بميزانية مشروعك، ابدأ
                 من{" "}
                 <Link
-                  to="/villa-finishing-cost-calculator-riyadh"
+                  to="/villa-finishing-price-riyadh/"
                   className="font-bold text-[#8a6500] underline underline-offset-4"
                 >
                   حاسبة تكلفة التشطيب في الرياض
@@ -635,7 +629,7 @@ export default function GypsumBoardVsCementBoardWetAreas() {
             <p className="mt-3 text-base leading-8 text-zinc-700">
               ابدأ عبر{" "}
               <Link
-                to="/villa-finishing-cost-calculator-riyadh"
+                to="/villa-finishing-price-riyadh/"
                 className="font-bold text-[#8a6500] underline underline-offset-4"
               >
                 الحاسبة
@@ -652,23 +646,22 @@ export default function GypsumBoardVsCementBoardWetAreas() {
         <div className="mx-auto max-w-6xl px-4 py-14 md:px-6 md:py-20">
           <div className="rounded-[32px] border border-[#d4af37]/30 bg-white/70 p-8 shadow-sm md:p-12">
             <p className="text-sm font-bold text-[#8a6500]">
-              ابدأ بالخطوة العملية التالية
+              مشروعك في الرياض
             </p>
             <h2 className="mt-3 text-3xl font-extrabold text-zinc-950 md:text-4xl">
-              خذ قرار المادة بناءً على طبيعة المكان والميزانية
+              هل يحتاج حمامك إلى تغيير السقف أم تجديد كامل؟
             </h2>
             <p className="mt-4 max-w-3xl text-base leading-8 text-zinc-700">
-              بعد أن اتضحت لك الفروقات بين الجبس بورد والأسمنت بورد، استخدم
-              الحاسبة لتكوين تصور أولي يساعدك على توزيع البنود بشكل أذكى داخل
-              مشروع التشطيب.
+              أرسل صورة لموضع التلف ومقاسات الحمام، واذكر إن كان المطلوب يشمل السباكة والعزل والبلاط.
+              يمكنك الاطلاع على صور حمام نفّذناه في حي طويق قبل طلب عرض السعر.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
-                to="/villa-finishing-cost-calculator-riyadh"
+                to="/bathroom-renovation-riyadh/"
                 className="inline-flex items-center justify-center rounded-2xl bg-[#f7b500] px-6 py-3 text-sm font-extrabold text-black transition hover:-translate-y-0.5 hover:shadow-lg"
               >
-                احسب تكلفة التشطيب الآن
+                شاهد المشروع واطلب تسعيرًا
               </Link>
 
               <Link

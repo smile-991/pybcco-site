@@ -1,3 +1,4 @@
+import { trackQuoteClick } from "@/lib/projectQuote";
 import SeoHead from "@/components/SeoHead";
 import RelatedVideoSection from "@/components/video/RelatedVideoSection";
 import { Button } from "@/components/ui/button";
@@ -155,19 +156,24 @@ export default function VillaBoneConstructionRiyadh() {
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
             <Button
               className="bg-gold text-black font-bold px-8 py-6 text-lg"
-              onClick={() => (window.location.href = "tel:+966550604837")}
+              onClick={() => {
+                trackQuoteClick("construction", "phone");
+                window.location.href = "tel:+966550604837";
+              }}
             >
               اتصال مباشر
             </Button>
 
             <Button
               className="bg-white text-black font-bold px-8 py-6 text-lg"
-              onClick={() =>
-                (window.location.href =
-                  "https://wa.me/966550604837?text=أرغب%20بعرض%20سعر%20لبناء%20فيلا%20عظم%20بالرياض")
-              }
+              onClick={() => {
+                trackQuoteClick("construction", "whatsapp");
+                window.location.href = "https://wa.me/966550604837?text=" + encodeURIComponent(
+                  "السلام عليكم، أرغب في تسعير بناء فيلا عظم بالرياض. ما المخططات المطلوبة لحصر الكميات؟"
+                );
+              }}
             >
-              طلب معاينة مجانية
+              تسعير العظم عبر واتساب
             </Button>
           </div>
         </div>

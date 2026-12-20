@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 
+import MobileContact from "./components/MobileContact";
 import Navbar from "./sections/Navbar";
 import Footer from "./sections/Footer";
 import Home from "./sections/Home";
@@ -61,6 +62,7 @@ const ContractorAlMalqaRiyadh = lazy(
 );
 const VideosLibraryPage = lazy(() => import("./sections/VideosLibraryPage"));
 const VideoDetailPage = lazy(() => import("./sections/VideoDetailPage"));
+const BathroomRenovationRiyadh = lazy(() => import("@/pages/BathroomRenovationRiyadh"));
 const OffersPage = lazy(() => import("./sections/OffersPage"));
 
 const CaseStudyVillaRiyadh = lazy(
@@ -415,11 +417,11 @@ export default function App() {
       <Navbar />
 
       <div className="pt-18">
-        <ScrollToTop />
-
         <Suspense fallback={null}>
+          <ScrollToTop />
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/bathroom-renovation-riyadh" element={<BathroomRenovationRiyadh />} />
             <Route path="/offers" element={<OffersPage />} />
             <Route path="/projects" element={<ProjectsGallery />} />
 
@@ -782,29 +784,13 @@ export default function App() {
 
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <MobileContact />
         </Suspense>
       </div>
 
       <Footer />
       <Toaster />
 
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3 lg:hidden">
-        <a
-          href="https://wa.me/966550604837"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-green-600 text-white shadow-lg transition-transform hover:scale-105 hover:bg-green-700"
-        >
-          🟢
-        </a>
-
-        <a
-          href="tel:+966550604837"
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-gold font-bold text-black shadow-lg transition-transform hover:scale-105 hover:bg-gold/90"
-        >
-          📞
-        </a>
-      </div>
     </div>
   );
 }

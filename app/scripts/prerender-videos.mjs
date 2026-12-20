@@ -188,7 +188,7 @@ function buildSchemas(video, pageUrl) {
 
 function customizeHtml(template, video) {
   const routePath = `/videos/${video.slug}`;
-  const pageUrl = `${SITE_URL}${routePath}`;
+  const pageUrl = `${SITE_URL}${routePath}/`;
   const pageTitle = `${video.title} | فيديو مشاريع PYBCCO`;
   const pageDescription = `${video.description} شاهد الفيديو وتعرّف على الخدمة المرتبطة من شركة بنيان الهرم للمقاولات في الرياض.`;
   const cover = absoluteUrl(video.cover);
@@ -324,9 +324,10 @@ function customizeHtml(template, video) {
 
   html = insertBeforeHeadClose(html, schemas);
 
+  // Vite moves the module script into <head>. Match the root independently.
   html = html.replace(
-    /<div id="root">[\s\S]*?<\/div>\s*<script type="module"/i,
-    `<div id="root">${buildFallbackContent(video, pageUrl)}</div>\n\n    <script type="module"`,
+    /<div id="root">[\s\S]*?<\/div>(?=\s*<\/body>)/i,
+    () => `<div id="root">${buildFallbackContent(video, pageUrl)}</div>`,
   );
 
   return html;

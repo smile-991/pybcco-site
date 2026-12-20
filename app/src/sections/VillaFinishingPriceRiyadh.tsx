@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import BoqCalculator from "@/components/BoqCalculator";
 import SeoHead from "@/components/SeoHead";
 import { Link } from "react-router-dom";
+import { trackQuoteClick } from "@/lib/projectQuote";
 
 type WorkType = "finishing" | "bone";
 type Level = "commercial" | "standard" | "luxury";
@@ -60,7 +61,7 @@ function normalizeUnit(unit: string) {
 
 function trackEvent(eventName: string, params?: Record<string, unknown>) {
   try {
-    const gtag = (window as any).gtag;
+    const { gtag } = window as Window & { gtag?: (...args: unknown[]) => void };
     if (typeof gtag === "function") {
       gtag("event", eventName, params || {});
     }
@@ -157,7 +158,6 @@ export default function VillaFinishingPriceRiyadh() {
   const [workType] = useState<WorkType>("finishing");
   const [level] = useState<Level>("standard");
   const [area] = useState<string>("");
-  const [showResult, setShowResult] = useState(false);
 
   const [extrasTotal, setExtrasTotal] = useState<number>(0);
   const [boqResetKey, setBoqResetKey] = useState(0);
@@ -211,38 +211,20 @@ export default function VillaFinishingPriceRiyadh() {
       .filter((item) => item.title && item.total > 0);
   }, [boqItems]);
 
-  const selectedItemsText = useMemo(() => {
-    if (!itemsForSaving.length) {
-      return "لم يتم اختيار بنود تفصيلية بعد.";
-    }
-
-    return itemsForSaving
-      .map((item, index) => {
-        return (
-          `${index + 1}. ${item.title}\n` +
-          `   الكمية: ${formatQuantity(item.quantity)} ${normalizeUnit(item.unit)}\n` +
-          `   الإجمالي: ${formatSAR(item.total)} ريال`
-        );
-      })
-      .join("\n");
-  }, [itemsForSaving]);
-
-  const waText = useMemo(() => {
-    return encodeURIComponent(
-      `السلام عليكم، أريد عرض سعر من بنيان الهرم (PYBCCO).\n\n` +
-        `الصفحة: حاسبة تكلفة التشطيب التفصيلية بالرياض 2026\n` +
-        `نوع الطلب: تقدير بنود تشطيب تفصيلية\n\n` +
-        `البنود المختارة:\n${selectedItemsText}\n\n` +
-        `إجمالي البنود التفصيلية: ${formatSAR(extrasTotal)} ريال\n` +
-        `الإجمالي الحالي: ${formatSAR(grandTotal)} ريال\n\n` +
-        `ملاحظة: أريد مراجعة البنود وتأكيد السعر النهائي بعد المعاينة.\n` +
-        `رابط الحاسبة: ${canonical}`
-    );
-  }, [selectedItemsText, extrasTotal, grandTotal]);
-
   const waLink = useMemo(() => {
-    return `https://wa.me/966550604837?text=${waText}`;
-  }, [waText]);
+    if (grandTotal <= 0 || itemsForSaving.length === 0) return null;
+
+    const text = [
+      "السلام عليكم، أود طلب عرض سعر لتنفيذ أعمال التشطيب التالية.",
+      ...itemsForSaving.map((item, index) =>
+        `${index + 1}. ${item.title} — ${formatQuantity(item.quantity)} ${item.unit} (${formatSAR(item.total)} ريال)`
+      ),
+      `الإجمالي التقديري من الحاسبة: ${formatSAR(grandTotal)} ريال`,
+      canonical,
+    ].join("\n");
+
+    return `https://wa.me/966550604837?text=${encodeURIComponent(text)}`;
+  }, [itemsForSaving, grandTotal, canonical]);
 
   const handleSaveEstimate = async () => {
     setSaveMessage("");
@@ -338,6 +320,7 @@ export default function VillaFinishingPriceRiyadh() {
                 trackEvent("phone_click", {
                   source: "villa_finishing_price_hero",
                 });
+                trackQuoteClick("finishing", "phone");
                 window.location.href = "tel:+966550604837";
               }}
             >
@@ -384,126 +367,79 @@ export default function VillaFinishingPriceRiyadh() {
             className="rounded-2xl border border-white/10 bg-white/5 p-5 md:p-7"
             id="boq"
           >
-            <div className="md:hidden">
-              <div className="text-center mb-4">
-                <div className="text-xl font-extrabold">
-                  البنود التفصيلية <span className="text-gold">(اختياري)</span>
-                </div>
-                <div className="mt-2 text-xs text-white/60">
-                  أدخل الكميات المطلوبة لكل بند لتحصل على تقدير تفصيلي أوضح لتكلفة
-                  مشروعك.
-                </div>
+            <div className="flex flex-col items-start justify-between gap-3 md:flex-row">
+              <div>
+                <h2 className="text-xl font-extrabold">بنود التشطيب والكميات</h2>
+                <p className="mt-2 text-sm text-white/75 leading-6">
+                  أدخل كمية كل بند تحتاجه. سيظهر التقدير تلقائيًا مع خيار طلب عرض سعر للتنفيذ.
+                </p>
               </div>
-
               <Button
                 variant="secondary"
                 onClick={() => {
                   setExtrasTotal(0);
                   setBoqItems([]);
                   setBoqResetKey((k) => k + 1);
-                  setShowResult(true);
+                  setSaveMessage("");
                 }}
-                className="w-full bg-white/10 border border-white/15 text-white hover:bg-white/15"
+                className="bg-white/10 border border-white/15 text-white hover:bg-white/15"
               >
-                تصفير إضافات البنود
+                تصفير الكميات
               </Button>
-
-              <div className="mt-5">
-                <BoqCalculator
-                  key={boqResetKey}
-                  level={level}
-                  onTotalChange={(total) => {
-                    setExtrasTotal(total);
-                    setShowResult(true);
-                  }}
-                  onItemsChange={(items) => {
-                    setBoqItems(items);
-                  }}
-                />
-              </div>
             </div>
 
-            <div className="hidden md:block">
-              <div className="flex items-start justify-between gap-3 flex-col md:flex-row">
-                <div>
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/30 px-4 py-1 text-xs text-white/70">
-                    اختياري
-                  </div>
-                  <div className="mt-2 text-xl font-extrabold">
-                    احسب تكلفة التشطيب التفصيلية حسب البنود والكميات
-                  </div>
-                  <div className="mt-2 text-xs text-white/60">
-                    أدخل الكميات المطلوبة لكل بند لتحصل على تقدير تفصيلي أوضح لتكلفة
-                    مشروعك.
+            <BoqCalculator
+              key={boqResetKey}
+              level={level}
+              onTotalChange={setExtrasTotal}
+              onItemsChange={setBoqItems}
+            />
+
+            {waLink && (
+              <div className="sticky bottom-3 z-30 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/40 bg-neutral-950 p-3 shadow-xl md:p-5">
+                <div className="text-xs text-white/80" aria-live="polite">
+                  الإجمالي التقديري
+                  <div className="mt-1 text-lg font-extrabold text-gold">
+                    {formatSAR(grandTotal)} ريال
                   </div>
                 </div>
-
-                <Button
-                  variant="secondary"
+                <a
+                  href={waLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => {
-                    setExtrasTotal(0);
-                    setBoqItems([]);
-                    setBoqResetKey((k) => k + 1);
-                    setShowResult(true);
+                    trackEvent("whatsapp_click", {
+                      source: window.matchMedia("(max-width: 767px)").matches
+                        ? "villa_finishing_price_mobile_sticky"
+                        : "villa_finishing_price_result",
+                      estimate_value: grandTotal,
+                      items_count: itemsForSaving.length,
+                    });
+                    trackQuoteClick("finishing", "whatsapp");
                   }}
-                  className="bg-white/10 border border-white/15 text-white hover:bg-white/15"
+                  className="inline-flex grow items-center justify-center rounded-xl bg-gold px-4 py-3 text-center text-sm font-extrabold text-black hover:opacity-90 transition md:grow-0"
                 >
-                  تصفير إضافات البنود
-                </Button>
+                  اطلب عرض سعر عبر واتساب
+                </a>
               </div>
-
-              <div className="mt-5">
-                <BoqCalculator
-                  key={boqResetKey}
-                  level={level}
-                  onTotalChange={(total) => {
-                    setExtrasTotal(total);
-                    setShowResult(true);
-                  }}
-                  onItemsChange={(items) => {
-                    setBoqItems(items);
-                  }}
-                />
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
 
-      {(showResult || extrasTotal > 0) && (
+      {waLink && (
         <section className="container mx-auto px-4 pb-10">
           <div className="max-w-4xl mx-auto">
             <div className="rounded-2xl border border-gold/30 bg-gold/10 p-5 md:p-6">
               <div className="text-base md:text-lg font-extrabold text-gold">
-                احفظ هذا التقدير داخل حسابك
+                حفظ تقدير التشطيب
               </div>
 
               <p className="mt-2 text-sm md:text-base text-white/85 leading-8">
-                للاستفادة من <span className="font-bold text-gold">حفظ التقدير</span>{" "}
-                داخل حسابك وطباعته PDF، والحصول على{" "}
-                <span className="font-bold text-gold">خصم خاص</span> وميزة{" "}
-                <span className="font-bold text-gold">ضمان أعمال إضافي</span> عند
-                بدء التنفيذ، أرسل البنود مباشرة عبر واتساب، أو احفظ التقدير إذا كان
-                لديك حساب مفعّل.
+                يمكنك حفظ البنود في حسابك للرجوع إليها لاحقًا. لا يلزم التسجيل لطلب عرض سعر عبر واتساب.
               </p>
 
               <div className="mt-4 flex flex-col md:flex-row gap-3">
-                <a
-                  href={waLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => {
-                    trackEvent("whatsapp_click", {
-                      source: "villa_finishing_price_result",
-                      estimate_value: grandTotal,
-                      items_count: itemsForSaving.length,
-                    });
-                  }}
-                  className="inline-flex items-center justify-center rounded-lg bg-gold px-5 py-3 text-sm font-extrabold text-black hover:opacity-90 transition"
-                >
-                  إرسال البنود وطلب عرض سعر عبر واتساب
-                </a>
-
                 {activatedUser?.phone ? (
                   <button
                     type="button"
@@ -744,7 +680,7 @@ export default function VillaFinishingPriceRiyadh() {
         </h2>
 
         <p className="mt-4 text-white/70 text-center max-w-3xl mx-auto">
-          إذا بدك تشطيب أو ترميم أو بناء عظم في الرياض، تفضل صفحاتنا التالية:
+          تعرّف على خدمات البناء والتشطيب والترميم التي نقدمها في الرياض.
         </p>
 
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -752,6 +688,7 @@ export default function VillaFinishingPriceRiyadh() {
             { title: "شركة مقاولات بالرياض", href: "/construction-company-riyadh" },
             { title: "تشطيب فلل بالرياض", href: "/villa-finishing-riyadh" },
             { title: "ترميم فلل بالرياض", href: "/villa-renovation-riyadh" },
+            { title: "ترميم حمامات بالرياض", href: "/bathroom-renovation-riyadh" },
             { title: "تشطيب شقق بالرياض", href: "/apartment-finishing-riyadh" },
             { title: "بناء عظم بالرياض", href: "/villa-bone-construction-riyadh" },
             {
@@ -770,35 +707,6 @@ export default function VillaFinishingPriceRiyadh() {
           ))}
         </div>
       </section>
-
-      {extrasTotal > 0 && (
-        <div className="md:hidden fixed bottom-3 left-3 right-3 z-50">
-          <div className="rounded-2xl border border-white/10 bg-black/75 backdrop-blur-md p-3 flex items-center justify-between gap-3">
-            <div className="text-xs text-white/70">
-              الإجمالي الحالي
-              <div className="text-base font-extrabold text-gold">
-                {formatSAR(grandTotal)} ريال
-              </div>
-            </div>
-
-            <a
-              href={waLink}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => {
-                trackEvent("whatsapp_click", {
-                  source: "villa_finishing_price_mobile_sticky",
-                  estimate_value: grandTotal,
-                  items_count: itemsForSaving.length,
-                });
-              }}
-              className="rounded-xl bg-gold px-4 py-3 text-sm font-extrabold text-black"
-            >
-              واتساب عرض السعر
-            </a>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import ProjectQuote from "@/components/ProjectQuote";
+import { trackQuoteClick } from "@/lib/projectQuote";
 import { useMemo, useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import SeoHead from "@/components/SeoHead";
@@ -240,13 +242,13 @@ const MAP_PINS = [
 
 export default function ConstructionCompanyRiyadh() {
   const title =
-    "شركة مقاولات بالرياض 2026 | عظم وتشطيب وترميم | PYBCCO";
+    "مقاول بناء فلل بالرياض | عظم وتسليم مفتاح | بنيان الهرم";
   const description =
-    "تبحث عن شركة مقاولات بالرياض؟ بنيان الهرم PYBCCO لتنفيذ العظم، تشطيب فلل وشقق، ترميم وتسليم مفتاح، مع إشراف هندسي، نظام متابعة، ومعاينة وعرض سعر واضح.";
-  const canonical = `${SITE}/construction-company-riyadh`;
+    "أرسل مخطط الفيلا أو جدول الكميات إلى بنيان الهرم لطلب عرض سعر لبناء العظم أو تسليم المفتاح في الرياض. شاهد مراحل التنفيذ ومشاريعنا في أحياء الرياض.";
+  const canonical = `${SITE}/construction-company-riyadh/`;
   const ogImage = `${SITE}/images/ConstructionCompanyRiyadh.webp`;
 
-  const [activeService, setActiveService] = useState<ServiceKey>("finishing");
+  const [activeService, setActiveService] = useState<ServiceKey>("structure");
   const [activeStep, setActiveStep] = useState(0);
   const [comparePosition, setComparePosition] = useState(54);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -383,8 +385,7 @@ export default function ConstructionCompanyRiyadh() {
     `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
   const track = (eventName: string) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const w = window as any;
+    const w = window as Window & { gtag?: (type: string, name: string) => void };
     if (typeof w.gtag === "function") w.gtag("event", eventName);
   };
 
@@ -483,19 +484,17 @@ export default function ConstructionCompanyRiyadh() {
               تنفيذ في الرياض · عظم · تشطيب · ترميم · تسليم مفتاح
             </div>
 
-            <h1 className="max-w-4xl text-4xl font-black leading-[1.13] tracking-tight sm:text-5xl lg:text-[4.35rem]">
+            <h1 className="max-w-4xl text-[7vw] font-black leading-[1.45] tracking-tight sm:text-5xl lg:text-[3.5rem]">
               <span className="text-white">شركة مقاولات بالرياض</span>
               <br />
               <span className="bg-gradient-to-l from-gold via-[#ffd966] to-[#ff9f0a] bg-clip-text text-transparent">
-                تحوّل المخطط إلى مشروع واضح.
+                بناء فلل عظم وتسليم مفتاح
               </span>
             </h1>
 
             <p className="mt-7 max-w-2xl text-base leading-8 text-white/[.72] sm:text-lg lg:text-xl lg:leading-9">
-              في <strong className="font-bold text-white">بنيان الهرم PYBCCO</strong>{" "}
-              لا نبيعك وعدًا عامًا؛ نحدد نطاق العمل، نوضح السعر والمدة، ننفذ
-              بإشراف هندسي، ونمنحك طريقة متابعة تحفظ وضوح المشروع من البداية
-              حتى التسليم.
+              أرسل مخططاتك إلى <strong className="font-bold text-white">بنيان الهرم</strong>{" "}
+              وحدّد إن كنت تحتاج إلى تنفيذ الهيكل فقط أو البناء مع التشطيب. نراجع معك الكميات والمواد ومراحل الاستلام قبل التعاقد.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -503,15 +502,19 @@ export default function ConstructionCompanyRiyadh() {
                 className="group h-14 rounded-xl bg-gold px-7 text-base font-black text-black shadow-[0_16px_50px_rgba(255,190,0,.20)] transition hover:-translate-y-0.5 hover:bg-[#ffd04d]"
                 onClick={() => {
                   track("whatsapp_click_construction_page");
+                  trackQuoteClick("construction", "whatsapp");
                   window.location.href = waPrefill(
                     "السلام عليكم، أريد طلب معاينة لمشروع في الرياض.\nنوع العمل: تشطيب / ترميم / بناء عظم\nالمساحة التقريبية:\nالحي:\nموعد مناسب للتواصل:",
                   );
                 }}
               >
-                اطلب معاينة واتساب
+                اطلب معاينة عبر واتساب
                 <MessageCircle className="mr-2 h-5 w-5 transition group-hover:rotate-6" />
               </Button>
 
+              <a href="#project-quote" className="inline-flex h-14 items-center justify-center rounded-xl border border-white/40 px-5 font-bold hover:bg-white/10">
+                اطلب عرض سعر للتنفيذ
+              </a>
               <Link
                 to="/projects-in-riyadh"
                 className="group inline-flex h-14 items-center justify-center rounded-xl border border-white/[.15] bg-white/[.07] px-7 text-base font-bold text-white backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-gold/[.45] hover:bg-white/[.11]"
@@ -524,12 +527,13 @@ export default function ConstructionCompanyRiyadh() {
                 type="button"
                 onClick={() => {
                   track("call_from_construction_page");
+                  trackQuoteClick("construction", "phone");
                   window.location.href = "tel:+966550604837";
                 }}
                 className="inline-flex h-14 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold text-white/75 transition hover:text-gold"
               >
                 <Phone className="h-4 w-4" />
-                اتصال مباشر: 055 060 4837
+                اتصال مباشر <bdi dir="ltr">055 060 4837</bdi>
               </button>
             </div>
 
@@ -625,6 +629,7 @@ export default function ConstructionCompanyRiyadh() {
         </a>
       </section>
 
+      <ProjectQuote />
       {/* SERVICES — interactive visual selector */}
       <section
         id="services-experience"
@@ -1416,6 +1421,7 @@ export default function ConstructionCompanyRiyadh() {
                     type="button"
                     onClick={() => {
                       track("call_from_construction_bottom");
+                      trackQuoteClick("construction", "phone");
                       window.location.href = "tel:+966550604837";
                     }}
                     className="mt-1 text-sm font-bold text-gold hover:text-white"
@@ -1483,7 +1489,7 @@ export default function ConstructionCompanyRiyadh() {
               <div>
                 <div className="text-sm font-black text-gold">الخطوة الأولى بسيطة</div>
                 <h2 className="mt-3 text-3xl font-black leading-tight sm:text-5xl">
-                  هل مشروعك جاهز ليصبح واضحًا؟
+                  هل لديك مخطط أو جدول كميات؟
                 </h2>
                 <p className="mt-4 max-w-2xl leading-8 text-white/60">
                   أرسل نوع العمل والمساحة والحي، ونرتب معك المعاينة والخطوة
@@ -1495,6 +1501,7 @@ export default function ConstructionCompanyRiyadh() {
                   className="h-14 rounded-xl bg-gold px-7 font-black text-black transition hover:bg-[#ffd04d]"
                   onClick={() => {
                     track("whatsapp_click_construction_bottom");
+                    trackQuoteClick("construction", "whatsapp");
                     window.location.href = waPrefill(
                       "السلام عليكم، أريد عرض سعر لمشروع في الرياض.\nنوع العمل: تشطيب / ترميم / بناء عظم\nالمساحة التقريبية:\nالحي:\nتفاصيل إضافية:",
                     );

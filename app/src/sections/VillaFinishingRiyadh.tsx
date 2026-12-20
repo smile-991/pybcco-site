@@ -1,3 +1,4 @@
+import { quoteUrl, trackQuoteClick } from "@/lib/projectQuote";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import SeoHead from "@/components/SeoHead";
@@ -85,34 +86,33 @@ export default function VillaFinishingRiyadh() {
             تشطيب فلل بالرياض باحترافية عالية وتسليم مفتاح
           </h1>
 
-<p className="leading-8 text-gray-700">
-  نقدم خدمات تشطيب متكاملة تشمل المساحات الداخلية والخارجية للمشاريع السكنية والتجارية في الرياض.
-
-  {" "}ومن ضمن أعمالنا، يمكنك{" "}
-  <Link
-    to="/case-study-restaurant-outdoor-riyadh"
-    className="text-amber-600 font-bold hover:underline"
-  >
-    مشاهدة مشروع تشطيب جلسات خارجية لمطعم في الرياض (قبل وبعد)
-  </Link>
-  {" "}للاطلاع على جودة التنفيذ الفعلية.
-</p>
+          <p className="mx-auto mt-5 max-w-2xl leading-8 text-white/90">
+            نبدأ من مرحلة الفيلا الحالية ونحدّد أعمال الكهرباء والسباكة والأرضيات والدهانات المتبقية.
+            أرسل المساحة وصور الموقع لطلب تسعير التوريد والتنفيذ، أو{" "}
+            <Link to={CASE_STUDY_URL} className="font-bold text-gold underline underline-offset-4">
+              شاهد مراحل تشطيب فيلا في الرياض
+            </Link>.
+          </p>
 
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
             <Button
               className="bg-gold text-black font-bold px-8 py-6 text-lg hover:bg-gold/90 transition"
-              onClick={() => (window.location.href = "tel:+966550604837")}
+              onClick={() => {
+                trackQuoteClick("finishing", "phone");
+                window.location.href = "tel:+966550604837";
+              }}
             >
               اتصل الآن
             </Button>
 
             <Button
               className="bg-gold text-black font-bold px-8 py-6 text-lg hover:bg-gold/90 transition"
-              onClick={() =>
-                (window.location.href = "https://wa.me/966550604837")
-              }
+              onClick={() => {
+                trackQuoteClick("finishing", "whatsapp");
+                window.location.href = quoteUrl("finishing", "", "أرغب في تسعير تشطيب فيلا في الرياض.");
+              }}
             >
-              واتساب
+              اطلب تسعير التشطيب عبر واتساب
             </Button>
           </div>
 
@@ -179,9 +179,7 @@ export default function VillaFinishingRiyadh() {
         </h2>
 
         <p className="mt-3 text-white/75 leading-relaxed">
-          صفحة واحدة مرتبة فيها مراحل التنفيذ بالصور: هدم وإعادة تشكيل، تجهيزات،
-          تشطيبات داخلية وخارجية، ثم النتيجة النهائية. إذا بدك تحكم على الجودة
-          قبل ما تتواصل — هاي أفضل مرجع.
+          شاهد صور الموقع قبل التجديد، ثم أعمال الهدم والتأسيس والتشطيبات الداخلية والخارجية حتى التسليم.
         </p>
 
         <div className="mt-6 flex flex-col sm:flex-row gap-3">
@@ -323,7 +321,7 @@ export default function VillaFinishingRiyadh() {
         </h2>
 
         <p className="mt-4 text-white/70 text-center max-w-3xl mx-auto">
-          إذا بدك تقارن الخدمات أو عندك مشروع مختلف، تفضل تصفّح الصفحات التالية:
+          اختر الخدمة المناسبة لمرحلة مشروعك.
         </p>
 
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -350,7 +348,7 @@ export default function VillaFinishingRiyadh() {
       {/* CTA */}
       <section className="container mx-auto px-4 pb-20">
         <div className="bg-gradient-to-b from-white/10 to-white/5 border border-white/10 rounded-2xl p-8 text-center">
-          <h3 className="text-2xl font-bold">جاهز تبدأ تشطيب فيلتك؟</h3>
+          <h3 className="text-2xl font-bold">هل ترغب في تسعير تشطيب فيلتك؟</h3>
           <p className="mt-3 text-white/70">
             تواصل معنا، ونرتب زيارة ومعاينة، ونقدّم عرض سعر مرن حسب مستوى المواد.
           </p>
@@ -358,16 +356,20 @@ export default function VillaFinishingRiyadh() {
           <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
             <Button
               className="bg-gold text-black font-bold px-8 py-6 text-lg"
-              onClick={() => (window.location.href = "tel:+966550604837")}
+              onClick={() => {
+                trackQuoteClick("finishing", "phone");
+                window.location.href = "tel:+966550604837";
+              }}
             >
               اتصال مباشر
             </Button>
 
             <Button
               className="bg-gold text-black font-bold px-8 py-6 text-lg hover:opacity-90 transition"
-              onClick={() =>
-                (window.location.href = "https://wa.me/966550604837")
-              }
+              onClick={() => {
+                trackQuoteClick("finishing", "whatsapp");
+                window.location.href = quoteUrl("finishing", "", "أرغب في تسعير تشطيب فيلا في الرياض.");
+              }}
             >
               واتساب الآن
             </Button>

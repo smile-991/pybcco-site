@@ -9,7 +9,7 @@ const projectsIndex = path.join(projectsDir, "index.html");
 const PROJECTS_TITLE = "معرض مشاريع بنيان الهرم | تشطيب وعظم وترفيه بالرياض";
 const PROJECTS_DESCRIPTION =
   "شاهد معرض مشاريع بنيان الهرم للمقاولات بالرياض: تشطيب فلل وشقق، بناء عظم، وأعمال ترفيه من مشاريع منفذة فعليًا.";
-const PROJECTS_URL = "https://pybcco.com/projects";
+const PROJECTS_URL = "https://pybcco.com/projects/";
 const PROJECTS_OG_IMAGE = "https://pybcco.com/og.jpg";
 
 if (!fs.existsSync(sourceIndex)) {

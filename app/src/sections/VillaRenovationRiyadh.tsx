@@ -1,3 +1,4 @@
+import { trackQuoteClick } from "@/lib/projectQuote";
 import { useMemo } from "react";
 import SeoHead from "@/components/SeoHead";
 import RelatedVideoSection from "@/components/video/RelatedVideoSection";
@@ -125,8 +126,7 @@ export default function VillaRenovationRiyadh() {
     `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
   const track = (eventName: string) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const w = window as any;
+    const w = window as Window & { gtag?: (type: string, name: string) => void };
     if (typeof w.gtag === "function") w.gtag("event", eventName);
   };
 
@@ -180,6 +180,7 @@ export default function VillaRenovationRiyadh() {
               className="bg-gold text-black font-bold px-8 py-6 text-lg hover:bg-gold/90 transition"
               onClick={() => {
                 track("whatsapp_click_renovation_hero");
+                trackQuoteClick("renovation", "whatsapp");
                 window.location.href = waPrefill(
                   "أريد طلب معاينة لمشروع ترميم فيلا بالرياض. الموقع/الحي: — مساحة الفيلا: — المشكلة الأساسية (رطوبة/تشققات/تجديد كامل/حمامات/مطبخ):"
                 );
@@ -192,6 +193,7 @@ export default function VillaRenovationRiyadh() {
               className="bg-gold text-black font-bold px-8 py-6 text-lg hover:bg-gold/90 transition"
               onClick={() => {
                 track("call_from_renovation_hero");
+                trackQuoteClick("renovation", "phone");
                 window.location.href = "tel:+966550604837";
               }}
             >
@@ -317,7 +319,7 @@ export default function VillaRenovationRiyadh() {
             كثير من الفلل في الرياض تحتاج ترميم لأسباب مثل{" "}
             <strong className="text-gold">الرطوبة</strong> أو{" "}
             <strong className="text-gold">التشققات</strong> أو{" "}
-            <strong className="text-gold">تجديد الحمامات والمطابخ</strong> أو
+            <a href="/bathroom-renovation-riyadh/" className="font-bold text-gold underline">تجديد الحمامات</a> والمطابخ أو
             إعادة توزيع الإضاءة والديكورات. نحن نبدأ بمعاينة لتحديد السبب الحقيقي
             ثم نقترح الحل الأنسب (معالجة/تجديد/عزل) بدل “ترقيع” مؤقت.
           </p>
@@ -457,6 +459,7 @@ export default function VillaRenovationRiyadh() {
               className="bg-gold text-black font-bold px-8 py-6 text-lg hover:bg-gold/90 transition"
               onClick={() => {
                 track("whatsapp_click_renovation_bottom");
+                trackQuoteClick("renovation", "whatsapp");
                 window.location.href = waPrefill(
                   "أريد عرض سعر لترميم فيلا بالرياض. الموقع/الحي: — مساحة الفيلا: — الحالة: — المطلوب (حمامات/مطبخ/دهانات/عزل/تجديد كامل):"
                 );
@@ -469,6 +472,7 @@ export default function VillaRenovationRiyadh() {
               className="bg-gold text-black font-bold px-8 py-6 text-lg hover:bg-gold/90 transition"
               onClick={() => {
                 track("call_from_renovation_bottom");
+                trackQuoteClick("renovation", "phone");
                 window.location.href = "tel:+966550604837";
               }}
             >

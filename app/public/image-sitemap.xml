@@ -3,7 +3,7 @@
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://pybcco.com/construction-company-riyadh</loc>
+    <loc>https://pybcco.com/construction-company-riyadh/</loc>
     <image:image>
       <image:loc>https://pybcco.com/projects/concrete/concrete-1.webp</image:loc>
     </image:image>
@@ -51,7 +51,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://pybcco.com/villa-finishing-riyadh</loc>
+    <loc>https://pybcco.com/villa-finishing-riyadh/</loc>
     <image:image>
       <image:loc>https://pybcco.com/projects/finishing/finishing-01.webp</image:loc>
     </image:image>
@@ -120,7 +120,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://pybcco.com/projects</loc>
+    <loc>https://pybcco.com/projects/</loc>
     <image:image>
       <image:loc>https://pybcco.com/projects/entertainment/entertainment-01.webp</image:loc>
     </image:image>
@@ -180,7 +180,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://pybcco.com/projects-in-riyadh</loc>
+    <loc>https://pybcco.com/projects-in-riyadh/</loc>
     <image:image>
       <image:loc>https://pybcco.com/projects/riyadh-project-ceramic/painting-and-finishing-labor.webp</image:loc>
     </image:image>
@@ -465,13 +465,25 @@
     </image:image>
   </url>
   <url>
-    <loc>https://pybcco.com/offers</loc>
+    <loc>https://pybcco.com/bathroom-renovation-riyadh/</loc>
+    <image:image>
+      <image:loc>https://pybcco.com/projects/toaiq/toaiq-bathroom-renovation-01.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://pybcco.com/projects/toaiq/toaiq-bathroom-renovation-04.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://pybcco.com/projects/toaiq/toaiq-bathroom-renovation-06.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://pybcco.com/offers/</loc>
     <image:image>
       <image:loc>https://pybcco.com/images/construction-offers.webp</image:loc>
     </image:image>
   </url>
   <url>
-    <loc>https://pybcco.com/videos</loc>
+    <loc>https://pybcco.com/videos/</loc>
     <image:image>
       <image:loc>https://pybcco.com/video-covers/project-tracking-system.webp</image:loc>
     </image:image>
@@ -495,7 +507,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://pybcco.com/engineering-insights/construction-and-finishing-stages/how-long-does-it-take-to-build-villa-riyadh</loc>
+    <loc>https://pybcco.com/engineering-insights/construction-and-finishing-stages/how-long-does-it-take-to-build-villa-riyadh/</loc>
     <image:image>
       <image:loc>https://pybcco.com/images/timeline/villa-stage-01.webp</image:loc>
     </image:image>
@@ -516,7 +528,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://pybcco.com/decor</loc>
+    <loc>https://pybcco.com/decor/</loc>
     <image:image>
       <image:loc>https://pybcco.com/decor/free-design/tv-wall-before.webp</image:loc>
     </image:image>
@@ -525,7 +537,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://pybcco.com/decor/wood</loc>
+    <loc>https://pybcco.com/decor/wood/</loc>
     <image:image>
       <image:loc>https://pybcco.com/decor/free-design/tv-wall-before.webp</image:loc>
     </image:image>
@@ -534,7 +546,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://pybcco.com/decor/marble</loc>
+    <loc>https://pybcco.com/decor/marble/</loc>
     <image:image>
       <image:loc>https://pybcco.com/decor/free-design/tv-wall-before.webp</image:loc>
     </image:image>
@@ -543,7 +555,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://pybcco.com/decor/shipboard</loc>
+    <loc>https://pybcco.com/decor/shipboard/</loc>
     <image:image>
       <image:loc>https://pybcco.com/decor/free-design/tv-wall-before.webp</image:loc>
     </image:image>

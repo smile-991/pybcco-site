@@ -1,3 +1,4 @@
+import { quoteUrl, trackQuoteClick } from "@/lib/projectQuote";
 import SeoHead from "@/components/SeoHead";
 import RelatedVideoSection from "@/components/video/RelatedVideoSection";
 import { Button } from "@/components/ui/button";
@@ -157,16 +158,22 @@ export default function HomeRenovationCompanyRiyadh() {
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
             <Button
               className="bg-gold text-black font-bold px-8 py-6 text-lg hover:bg-gold/90 transition"
-              onClick={() => (window.location.href = "tel:+966550604837")}
+              onClick={() => {
+                trackQuoteClick("renovation", "phone");
+                window.location.href = "tel:+966550604837";
+              }}
             >
               اتصال مباشر
             </Button>
 
             <Button
               className="bg-gold text-black font-bold px-8 py-6 text-lg hover:bg-gold/90 transition"
-              onClick={() => (window.location.href = "https://wa.me/966550604837")}
+              onClick={() => {
+                trackQuoteClick("renovation", "whatsapp");
+                window.location.href = quoteUrl("renovation");
+              }}
             >
-              واتساب الآن
+              اطلب تسعير الترميم
             </Button>
           </div>
 
@@ -181,7 +188,7 @@ export default function HomeRenovationCompanyRiyadh() {
                 <li>✔️ إصلاح تشققات الجدران والأسقف</li>
                 <li>✔️ معالجة رطوبة وتسربات</li>
                 <li>✔️ تجديد دهانات وواجهات</li>
-                <li>✔️ تحديث مطابخ وحمامات</li>
+                <li>✔️ تحديث المطابخ و<a className="font-bold text-gold underline" href="/bathroom-renovation-riyadh/">ترميم الحمامات</a></li>
                 <li>✔️ إعادة تأهيل كاملة حسب حالة المنزل</li>
               </ul>
             </div>

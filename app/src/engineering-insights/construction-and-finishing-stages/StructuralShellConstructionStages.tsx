@@ -1,3 +1,4 @@
+import { phone, trackQuoteClick } from "@/lib/projectQuote";
 import SeoHead from "@/components/SeoHead";
 import { Link } from "react-router-dom";
 import {
@@ -6,11 +7,15 @@ import {
   Building2,
   ClipboardCheck,
   Hammer,
-  Home,
+  MessageCircle,
   ShieldCheck,
 } from "lucide-react";
 
-const CALCULATOR_PATH = "/villa-finishing-price-riyadh";
+const CALCULATOR_PATH = "/villa-construction-cost-calculator-riyadh/";
+const SHELL_SERVICE_PATH = "/villa-bone-construction-riyadh/";
+const SHELL_QUOTE_URL = `https://wa.me/${phone}?text=${encodeURIComponent(
+  "السلام عليكم، أحتاج عرض سعر لتنفيذ عظم فيلا بالرياض. أرجو توضيح بنود الحفر والهيكل والبلوك وما يشمله توريد المواد."
+)}`;
 const ENGINEERING_INSIGHTS_PATH = "/engineering-insights";
 const CLUSTER_PATH = "/engineering-insights/construction-and-finishing-stages";
 const COMPANY_PATH = "/construction-company-riyadh";
@@ -37,6 +42,7 @@ const ARTICLE_SCHEMA = {
   headline: TITLE,
   description: DESCRIPTION,
   inLanguage: "ar-SA",
+  dateModified: "2026-12-20",
   author: {
     "@type": "Organization",
     name: "بنيان الهرم للمقاولات",
@@ -63,7 +69,7 @@ export default function StructuralShellConstructionStages() {
       />
       <main className="bg-white text-zinc-900">
       <section className="border-b border-zinc-100 bg-gradient-to-b from-[#fff8e7] via-white to-white">
-        <div className="mx-auto max-w-4xl px-4 py-10 md:px-6 md:py-14">
+        <div className="mx-auto max-w-4xl px-4 pb-10 pt-24 md:px-6 md:pb-14 md:pt-28">
           <nav
             aria-label="Breadcrumb"
             className="mb-6 flex flex-wrap items-center gap-2 text-sm text-zinc-500"
@@ -97,39 +103,25 @@ export default function StructuralShellConstructionStages() {
           </h1>
 
           <p className="mt-5 text-base leading-8 text-zinc-600 md:text-lg">
-            عندما يبدأ المالك مشروعه، يسمع كثيرًا كلمة{" "}
-            <strong>العظم</strong>. لكن في الواقع، هذه الكلمة العامة تخفي داخلها
-            سلسلة من المراحل الدقيقة التي تشكل الهيكل الحقيقي للمبنى. فالعظم ليس
-            مجرد أعمدة وأسقف فقط، بل يبدأ من الحفر والأساسات، ثم ينتقل إلى
-            القواعد والميدات، ثم الأعمدة والجسور والأسقف، ثم البلوك والقواطع
-            الأساسية التي ترسم شكل الفراغات. وكل مرحلة من هذه المراحل تؤثر
-            مباشرة على جودة المشروع كله لاحقًا.
-          </p>
-
-          <p className="mt-4 text-base leading-8 text-zinc-600 md:text-lg">
-            لهذا السبب، فهم مراحل العظم ليس مهمًا فقط للمقاول أو المهندس، بل
-            مهم أيضًا للمالك الذي يريد أن يعرف أين يقف مشروعه، وما الذي يجب أن
-            يتأكد منه قبل الانتقال من مرحلة إلى أخرى، ولماذا بعض الأخطاء في
-            العظم تكون مكلفة جدًا إذا تم اكتشافها متأخرًا. في هذا المقال نشرح
-            تسلسل مرحلة العظم من البداية حتى اكتمال السقف والبلوك، بطريقة عملية
-            وواضحة وبدون حشو.
+            يبدأ بناء العظم بالحفر والأساسات، ثم الميدات والأعمدة والجسور والأسقف والبلوك.
+            تعرف على ما يستلمه المالك في كل مرحلة وما ينبغي توضيحه في عقد التنفيذ قبل بدء العمل.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
-              to={CALCULATOR_PATH}
+              to={SHELL_SERVICE_PATH}
               className="inline-flex items-center gap-2 rounded-full bg-[#f7bf00] px-6 py-3 text-sm font-bold text-black transition hover:-translate-y-0.5"
             >
-              <Calculator className="h-4 w-4" />
-              احسب تكلفة التشطيب
+              <Hammer className="h-4 w-4" />
+              تنفيذ عظم الفلل بالرياض
             </Link>
 
             <Link
-              to={CLUSTER_PATH}
+              to={CALCULATOR_PATH}
               className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-6 py-3 text-sm font-bold text-zinc-900 transition hover:border-[#f7bf00] hover:text-[#8a6400]"
             >
-              <Home className="h-4 w-4" />
-              جميع مقالات القسم
+              <Calculator className="h-4 w-4" />
+              احسب تكلفة العظم
             </Link>
           </div>
         </div>
@@ -423,7 +415,7 @@ export default function StructuralShellConstructionStages() {
                   to={CALCULATOR_PATH}
                   className="font-bold text-[#8a6400] underline decoration-[#e0c16f] underline-offset-4"
                 >
-                  حاسبة تكلفة التشطيب
+                  حاسبة تكلفة البناء
                 </Link>{" "}
                 مع متابعة مراحل التنفيذ، أو مراجعة{" "}
                 <Link
@@ -465,22 +457,24 @@ export default function StructuralShellConstructionStages() {
 
               <div className="mt-10 rounded-[28px] border border-[#ecdca9] bg-[#fff8e7] p-6">
                 <h2 className="text-2xl font-extrabold">
-                  ابدأ بالخطوة العملية التالية
+                  هل ترغب في تسعير عظم فيلتك؟
                 </h2>
                 <p className="mt-3 text-[16px] leading-8 text-zinc-700">
-                  إذا أصبحت صورة العظم أوضح لديك الآن، فالخطوة التالية هي فهم
-                  أخطاء ترتيب التشطيب أو ربط المشروع بتقدير مالي أوضح عبر الحاسبة
-                  والمقالات المرتبطة ضمن نفس القسم.
+                  أرسل المخططات واسم الحي وعدد الأدوار عبر واتساب. حدّد إن كنت تريد
+                  أن يشمل عرض السعر توريد المواد، واذكر إن كان هناك بدروم أو ملحق.
                 </p>
 
                 <div className="mt-5 flex flex-wrap gap-3">
-                  <Link
-                    to={CALCULATOR_PATH}
+                  <a
+                    href={SHELL_QUOTE_URL}
+                    onClick={() => trackQuoteClick("construction", "whatsapp")}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-full bg-[#f7bf00] px-6 py-3 text-sm font-bold text-black transition hover:-translate-y-0.5"
                   >
-                    <Calculator className="h-4 w-4" />
-                    احسب تكلفة التشطيب الآن
-                  </Link>
+                    <MessageCircle className="h-4 w-4" />
+                    اطلب عرض سعر للعظم
+                  </a>
 
                   <Link
                     to={CLUSTER_PATH}
@@ -534,7 +528,7 @@ export default function StructuralShellConstructionStages() {
                   to={CALCULATOR_PATH}
                   className="block rounded-2xl bg-zinc-50 px-4 py-3 text-sm font-medium text-zinc-800 transition hover:bg-[#fff8e7] hover:text-[#8a6400]"
                 >
-                  حاسبة تكلفة التشطيب
+                  حاسبة تكلفة البناء
                 </Link>
               </div>
             </div>

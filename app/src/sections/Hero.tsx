@@ -113,7 +113,7 @@ export default function Hero() {
             aria-label="عروض بنيان الهرم للمقاولات الحالية"
           >
             <Gift className="w-5 h-5" />
-            عروض شهرية للمشاريع الجديدة: خصم 3% + تصميم مبدئي مجاني
+            عروض أسعار البناء والتشطيب والترميم بالرياض
           </a>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-10 md:mb-16 mt-6">
